@@ -601,5 +601,18 @@ export function buildIsland(index,origin){
   const nav=new NavGrid({x0:-6,z0:-6,x1:6,z1:6},blocks);
   for(let r=0;r<nav.rows;r++)for(let c=0;c<nav.cols;c++)
     if(Math.hypot(...nav.center(c,r))>5.26)nav.blocked[r*nav.cols+c]=1;
+  // Only the component connected to the central landing pad can host
+  // destinations. Ignore isolated slivers between scenery and the rim.
+  const queue=[nav.nearestFree(.22,2.19)];
+  const reachable=new Uint8Array(nav.blocked.length);
+  for(let i=0;i<queue.length;i++){
+    const [c,r]=queue[i];
+    for(const [x,z] of [[c-1,r],[c+1,r],[c,r-1],[c,r+1]]){
+      const k=z*nav.cols+x;
+      if(!nav.isFree(x,z)||reachable[k])continue;
+      reachable[k]=1;queue.push([x,z]);
+    }
+  }
+  for(let k=0;k<reachable.length;k++)if(!reachable[k])nav.blocked[k]=1;
   return {root,nav,stops};
 }

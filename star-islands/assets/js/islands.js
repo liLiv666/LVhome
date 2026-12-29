@@ -3,7 +3,7 @@ import {shuttle} from './shuttle.js';
 import {Walker,GUEST_LOOKS,SKINS,lookSvg} from './avatar.js';
 import {getLang,t,toggleLang} from './i18n.js';
 import {CAREER,LOFT,PANELS,PROFILE} from './content.js?v=portraits2';
-import {buildIsland} from './archipelago.js?v=portraits2';
+import {buildIsland} from './archipelago.js?v=rings3';
 
 const $=s=>document.querySelector(s), V=(...a)=>new T.Vector3(...a);
 const canvas=$('#space'), dialog=$('dialog'), params=new URLSearchParams(location.search);
@@ -65,11 +65,12 @@ let current=atlas[+params.get('island')]?+params.get('island'):0;
 let player,flight,pressed,angle=.34,tilt=.43,zoom=1,time=0;
 const skin=SKINS.find(s=>s===(params.get('skin')||read('skin')))||SKINS[1];
 const keys=new Set(),focus=V(),clock=new T.Clock();
+const landing=V(.22,.79,2.19);
 const collected=new Set(read('rings')||[]);
 let near=false,noticeUntil=0;
 const heightAt=z=>.79+1.52*T.MathUtils.smoothstep(1.43-z,0,1.68);
 function dress(look){
-  const pos=player?.object.position.clone()||V(.22,.82,2.19);
+  const pos=player?.object.position.clone()||landing;
   if(player)player.object.removeFromParent();
   const craft=shuttle({...look,skin});
   craft.position.copy(pos);craft.scale.setScalar(.52);
@@ -77,45 +78,113 @@ function dress(look){
   islands[current].root.add(craft);
 }
 function mission(){
-  const count=islands[current].gates.filter(g=>collected.has(g.name)).length;
-  $('#mission').textContent='◎  '+count+' / 3   ·   '+say(count===3?'重玩':'收集光环',count===3?'Replay':'Rings');
+  const gates=islands[current].gates;
+  const count=gates.filter(g=>collected.has(g.name)).length;
+  const action=count===gates.length?say('重玩本岛','Replay'):say('飞向下一环','Fly to ring');
+  $('#mission').textContent='◎  '+count+' / '+gates.length+'   ·   '+action;
   $('#near').textContent=near?say('全景','Overview'):say('跟随飞船','Follow');
+  for(const gate of gates){
+    const done=collected.has(gate.name);
+    gate.userData.core.visible=!done;
+    gate.userData.tick.visible=done;
+    gate.userData.rim.material.opacity=done?.38:1;
+    gate.userData.halo.visible=!done;
+  }
 }
 function notify(text){
   $('#notice').textContent=text;noticeUntil=time+2.6;
 }
+function seek(gate){
+  if(flight||collected.has(gate.name))return;
+  navigate(gate.position.x,gate.position.z);
+}
 $('#mission').onclick=()=>{
   if(flight)return;
   const gates=islands[current].gates;
-  if(gates.every(g=>collected.has(g.name))){
-    for(const g of gates){collected.delete(g.name);g.visible=true}
-    save('rings',[...collected]);mission();
+  const target=gates.find(g=>!collected.has(g.name));
+  if(target){
+    near=false;zoom=1;tilt=.43;angle=.34;mission();
+    seek(target);return;
   }
-  notify(say('点蓝色光环或用方向键穿环，集齐 3 枚解锁加速','Tap or steer through 3 cyan rings to unlock boost'));
+  player.stop();
+  player.object.position.copy(landing);
+  for(const g of gates)collected.delete(g.name);
+  save('rings',[...collected]);mission();
+  notify(say('本岛能量环已重置','This island’s rings have reset'));
 };
 $('#near').onclick=()=>{if(!flight){near=!near;zoom=1;mission()}};
+
+// Keep the approach from the flight rail clear and avoid the tram and trees.
+const ringLocations=[
+  [[-1.85,4.32],[2.22,4.23],[1.06,-.52]],
+  [[-1.49,4.68],[1.75,4.49],[1.41,-.51]],
+  [[-.78,2.08],[2.64,3.89],[2.18,-.49]],
+  [[-2.08,4.21],[2.02,4.26],[1.66,-.48]],
+  [[-1.86,4.33],[2.17,4.18],[1.54,-.46]]
+];
+// The rings are world-space navigation markers. Draw above opaque scenery
+// and face the camera even while the player is orbiting the island.
+function marker(geometry,color,opacity=1){
+  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({
+    color,transparent:true,opacity,depthTest:false,depthWrite:false,fog:false
+  }));
+  mesh.renderOrder=20;
+  return mesh;
+}
 for(const [i,island] of islands.entries()){
-  const targets=i===1?[[-1.49,4.68],[1.75,4.49],[1.41,-.51]]:i===2?[[-3.72,3.22],[2.64,3.89],[2.18,-.49]]:[[-2.1,4.25],[2.18,4.16],[2.18,-.49]];
-  island.gates=targets.map(([x,z],j)=>{
+  island.gates=ringLocations[i].map(([x,z],j)=>{
     const gate=new T.Group();
     gate.name=i+'-'+j;
-    const pos=island.nav.clampToFree(x,z);
-    gate.position.set(pos[0],heightAt(pos[1])+.13,pos[1]);
-    for(const [r,w,c] of [[.51,.031,0x71ffff],[.588,.011,0x5beaff]]){
-      gate.add(new T.Mesh(new T.TorusGeometry(r,w,8,48),new T.MeshBasicMaterial({color:c})));
+    const [gx,gz]=island.nav.clampToFree(x,z);
+    gate.position.set(gx,heightAt(gz)+.13,gz);
+    const rim=marker(new T.TorusGeometry(.51,.032,8,48),0x75ffff);
+    const halo=marker(new T.TorusGeometry(.51,.088,8,48),0x20eeff,.22);
+    const core=marker(new T.OctahedronGeometry(.16),0xb1ffff);
+    const tick=new T.Group();
+    for(const [dx,dy,length,rotation] of [[-.115,-.05,.23,-.78],[.091,.018,.43,.79]]){
+      const stroke=marker(new T.PlaneGeometry(length,.065),0xc0ffef,.85);
+      stroke.position.set(dx,dy,0);stroke.rotation.z=rotation;tick.add(stroke);
     }
-    gate.add(new T.Mesh(new T.OctahedronGeometry(.155),new T.MeshBasicMaterial({color:0x96ffff})));
-    const area=new T.Mesh(new T.CircleGeometry(.58,24),new T.MeshBasicMaterial({color:0x27deff,transparent:true,opacity:.105,side:T.DoubleSide,depthWrite:false}));
-    gate.add(area);gate.visible=!collected.has(gate.name);
+    gate.add(rim,halo,core,tick);
+    gate.userData={rim,halo,core,tick,screen:new T.Vector3()};
     island.root.add(gate);return gate;
   });
+}
+function projectRings(){
+  for(const [i,island] of islands.entries()){
+    for(const gate of island.gates){
+      gate.visible=!flight&&i===current;
+      if(!gate.visible)continue;
+      gate.quaternion.copy(camera.quaternion);
+      const {screen,core}=gate.userData;
+      core.rotation.y=time*3;
+      gate.getWorldPosition(screen);
+      const pxPerUnit=innerHeight*camera.projectionMatrix.elements[5]/(-2*screen.applyMatrix4(camera.matrixWorldInverse).z);
+      const radius=T.MathUtils.clamp(.51*pxPerUnit,13,36);
+      gate.scale.setScalar(radius/(.51*pxPerUnit));
+      gate.userData.hitRadius=Math.max(23,radius+5);
+      screen.applyMatrix4(camera.projectionMatrix);
+      screen.x=(1+screen.x)*innerWidth/2;
+      screen.y=(1-screen.y)*innerHeight/2;
+    }
+  }
+}
+function tappedRing(x,y){
+  let closest=null,best=Infinity;
+  for(const gate of islands[current].gates){
+    if(!gate.visible||collected.has(gate.name))continue;
+    const {screen,hitRadius}=gate.userData;
+    const dist=Math.hypot(x-screen.x,y-screen.y);
+    if(dist<hitRadius&&dist<best){closest=gate;best=dist}
+  }
+  return closest;
 }
 function drive(dt){
   const {nav,gates}=islands[current];
   const held=(a,b)=>Number(keys.has(a)||keys.has(b));
   const x=held('d','arrowright')-held('a','arrowleft'),z=held('s','arrowdown')-held('w','arrowup');
   const c=Math.cos(angle),s=Math.sin(angle);
-  player.speed=gates.every(g=>!g.visible)?6.8:4.35;
+  player.speed=gates.every(g=>collected.has(g.name))?6.8:4.35;
   if(x||z){
     player.stop();
     const vx=(x*c+z*s)/Math.hypot(x,z),vz=(z*c-x*s)/Math.hypot(x,z);
@@ -131,12 +200,10 @@ function drive(dt){
   player.object.rotation.x=player.moving?.11:0;
   player.object.userData.thrust(time,player.moving?1:.15);
   for(const gate of gates){
-    if(!gate.visible)continue;
-    gate.rotation.y=angle;
-    gate.children[2].rotation.y=time*3;
-    if(pos.distanceTo(gate.position)<.52){
-      collected.add(gate.name);save('rings',[...collected]);gate.visible=false;
-      notify(gates.every(g=>!g.visible)?say('光环集齐 · 本岛推进器已升级','All rings · Boost activated'):say('获得能量环  +1','Energy ring  +1'));
+    if(collected.has(gate.name))continue;
+    if(Math.hypot(pos.x-gate.position.x,pos.z-gate.position.z)<.58){
+      collected.add(gate.name);save('rings',[...collected]);
+      notify(gates.every(g=>collected.has(g.name))?say('光环集齐 · 本岛推进器已升级','All rings · Boost activated'):say('获得能量环  +1','Energy ring  +1'));
       mission();
     }
   }
@@ -292,12 +359,8 @@ canvas.onpointerup=e=>{
   const {drag}=pressed;pressed=null;if(drag||flight)return;
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
   const {root,stops}=islands[current];
-  const gates=islands[current].gates.filter(g=>g.visible);
-  const ring=ray.intersectObjects(gates,true)[0];
-  if(ring){
-    const {x,z}=ring.object.parent.position;
-    navigate(x,z);return;
-  }
+  const ring=tappedRing(e.clientX,e.clientY);
+  if(ring)return seek(ring);
   const hit=ray.intersectObjects(stops.map(s=>s.group),true)[0];
   if(hit)return discover(stops.find(s=>s.group===hit.object.parent));
   const upper=ray.ray.intersectPlane(new T.Plane(V(0,1,0),-root.position.y-1.52),V());
@@ -309,7 +372,7 @@ canvas.onwheel=e=>{zoom=T.MathUtils.clamp(zoom+e.deltaY*.00065,.65,1.38)};
 window.onkeydown=e=>{if(!dialog.open)keys.add(e.key.toLowerCase())};
 window.onkeyup=e=>keys.delete(e.key.toLowerCase());
 window.onblur=()=>keys.clear();
-const launch=V(-4.25,.14,3.58);
+
 function fly(dest){
   if(flight||dest===current)return;
   player.stop();pressed=null;near=false;
@@ -322,6 +385,10 @@ function fly(dest){
     if(step<0)path.reverse();
     points.push(...path.slice(i===current?0:1));
   }
+  // Finish the approach above the scenery. The rail endpoint can be
+  // outside the walkable grid or separated from the plaza by buildings.
+  const end=islands[dest].root.position;
+  points.push(end.clone().add(V(-3.3,2.44,3.46)),end.clone().add(V(-.74,2.05,2.52)),end.clone().add(landing));
   const curve=new T.CatmullRomCurve3(points);
   flight={curve,dest,last:performance.now(),elapsed:0,fast:false,duration:2600+850*Math.abs(dest-current),angle,tilt,zoom};
   scene.attach(player.object);renderUI();
@@ -336,7 +403,7 @@ function travel(){
   const tangent=curve.getTangentAt(p);
   player.object.rotation.z=.19*Math.sin(p*Math.PI*4);
   player.object.rotation.x=-.22*tangent.y;
-  player.object.position.copy(curve.getPointAt(p));player.object.userData.thrust(time,flight.fast?2:1);player.object.position.y+=.57*Math.min(1,p*12)+.35*Math.sin(Math.PI*p);
+  player.object.position.copy(curve.getPointAt(p));player.object.userData.thrust(time,flight.fast?2:1);player.object.position.y+=.57*Math.min(1,p*12,(1-p)*12)+.35*Math.sin(Math.PI*p);
   player.object.rotation.y=Math.atan2(tangent.x,tangent.z);
   angle=T.MathUtils.lerp(flight.angle,.34,p);tilt=T.MathUtils.lerp(flight.tilt,.43,p);zoom=T.MathUtils.lerp(flight.zoom,1,p);
   const origin=islands[current].root.position,end=islands[dest].root.position;
@@ -344,7 +411,7 @@ function travel(){
   if(u===1){
     current=dest;flight=null;islands[current].root.add(player.object);
     player.heading=player.object.rotation.y;
-    player.object.position.copy(launch);player.object.position.y=.79;navigate(.25,2.22);
+    player.object.position.copy(landing);player.face(.22,5);
     params.set('island',current);history.replaceState(null,'','?'+params);renderUI();
   }
 }
@@ -385,6 +452,7 @@ function frame(){
     stop.button.style.left=(1+p.x)*innerWidth/2+'px';
     stop.button.style.top=(1-p.y)*innerHeight/2+'px';
   }
+  projectRings();
   renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }
