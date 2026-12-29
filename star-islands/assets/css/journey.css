@@ -1,0 +1,62 @@
+#tools{z-index:4}
+#book{color:var(--gold)}
+#beacon{position:fixed;transform:translate(-50%,-50%);color:#bafff4;background:#081b2ef2;border:1px solid #7affde99;box-shadow:0 0 22px #38fbd52b;font-size:12px;padding:8px 13px;white-space:nowrap}
+#beacon:hover{background:#144753}
+#journal{position:fixed;top:calc(78px + env(safe-area-inset-top));left:3vw;width:clamp(335px,33vw,465px);max-height:calc(100dvh - 115px - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain;border:1px solid #c4d6ff38;border-radius:20px;padding:0 22px 24px;line-height:1.62;font-size:14px;background:linear-gradient(145deg,#152541fa,#081225f7);box-shadow:0 15px 70px #03071955;scrollbar-width:thin;z-index:5;animation:rise .25s}
+#journal h2{margin:14px 0;font-size:34px;color:#fff2d7;line-height:1.14}
+#journal p{margin:10px 0;color:#d6dfec}
+#journal h4{font-weight:500;margin:12px 0}
+#journal blockquote{font:22px/1.55 'Instrument Serif','Songti SC',serif;color:var(--gold);margin:16px 0;border-left:2px solid #e2bc7a;padding-left:14px}
+#journal button{padding:9px 13px;font-size:13px}
+#journal .primary{display:block;width:100%;margin-top:12px;background:var(--gold);color:#10213d;font-weight:600}
+#journal .primary:disabled{opacity:.44;cursor:default}
+.paperhead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#152541;margin:0 -22px 15px;padding:8px 14px;border-bottom:1px solid #ffffff17}
+#journal .paperhead button{border:0;background:none;color:white;backdrop-filter:none}
+#journal .dismiss{font-size:22px}
+#journal .entry{border-radius:12px;display:block;width:100%;margin-bottom:12px;text-align:left;line-height:1.55}
+.entry b{display:block;font-size:17px}
+#journal .entry:hover,.options button[aria-pressed=true]{background:#214358;color:#abffef;border-color:#6aeed6}
+.options{display:flex;gap:5px;margin:6px 0 12px}
+#journal .options button{flex:1;padding:8px 4px;font-size:12px}
+#journal label{display:block;font-size:13px;margin:5px 0}
+#journal output{float:right;color:#9bf8e8;font-variant-numeric:tabular-nums}
+#journal input{display:block;width:100%;margin:0;accent-color:#86e6d5;height:27px;touch-action:pan-y}
+#journal #hint,.fiction{color:#f6cf91;font-size:12px;letter-spacing:0}
+#journal #hint{position:static;margin:8px 0}
+#results{font-size:13px;margin:12px 0}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0}
+.metrics div,.scenarios{padding:8px 12px;border-radius:10px;background:#0003;color:#c3d2e4;font-size:12px}
+.metrics b{color:white;display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.scenarios i,.history i{display:block;background:#91ead8;border-radius:2px;transition:width .25s}
+.scenarios i{height:6px;margin:4px 0 8px}
+.scenarios div:first-child i{background:#ff9c82}
+.scenarios div:last-child i{background:var(--gold)}
+.history{display:flex;align-items:end;gap:7px;text-align:center;margin:10px 0}
+.history div{flex:1;opacity:.5}
+.history .now{opacity:1;color:#91ead8}
+.reading footer,.reading section,.reading #pins,.reading #tools{display:none}
+#journal[hidden],#beacon[hidden]{display:none}
+@media(max-width:850px) and (orientation:portrait){
+ #journal{top:auto;bottom:0;left:0;width:100%;max-height:55dvh;padding-bottom:calc(22px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+}
+@media(max-width:760px){
+ header{gap:4px;left:3%;right:3%}
+ header button{padding:8px 7px;font-size:11px}
+ header a{font-size:18px}
+ #tools{gap:4px}
+ #tools button,#beacon{font-size:11px;padding:7px 9px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #journal{top:58px;left:1%;width:44%;max-height:calc(100dvh - 65px)}
+}
+@media(max-width:370px){header button{padding:7px 5px;font-size:10px}}
+#ticker:not([hidden]){position:fixed;z-index:2;bottom:6%;left:69.5%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:20px;pointer-events:none;border-radius:16px;background:#081526ed;border:1px solid #a7c3eb52;padding:10px 20px;font-size:12px;color:#cbd6e7;white-space:nowrap}
+#ticker b{display:block;font-weight:550;color:#adfff2;font-size:17px;font-variant-numeric:tabular-nums}
+#journal .echo{border:1px solid #9ae8dc44;background:#18434b55;border-radius:14px;padding:12px}
+@media(max-width:850px) and (orientation:portrait){
+ #ticker:not([hidden]){bottom:56%;left:50%;font-size:11px;gap:14px;padding:6px 13px}
+ #ticker b{font-size:15px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #ticker:not([hidden]){gap:9px;left:72%;padding:5px 10px;bottom:2%}
+}

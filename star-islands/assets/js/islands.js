@@ -1,3 +1,5 @@
+import {journey} from './journey.js?v=orbit1';
+import {station} from './stations.js?v=orbit1';
 import * as T from 'three';
 import {shuttle} from './shuttle.js';
 import {Walker,GUEST_LOOKS,SKINS,lookSvg} from './avatar.js';
@@ -66,8 +68,23 @@ let player,flight,pressed,angle=.34,tilt=.43,zoom=1,time=0;
 const skin=SKINS.find(s=>s===(params.get('skin')||read('skin')))||SKINS[1];
 const keys=new Set(),focus=V(),clock=new T.Clock();
 const landing=V(.22,.79,2.19);
-const collected=new Set(read('rings')||[]);
-let near=false,noticeUntil=0;
+const stages=islands.map((island,i)=>station(i,island));
+let lite=read('lite')??(navigator.hardwareConcurrency<=4);
+const route=journey({read,save,index:()=>current,travel:fly,
+  updateScene:(i,...args)=>stages[i].update(...args),
+  resetViews:()=>{visited.clear();save('visited','');progress()}
+});
+function quality(){
+  const ratio=Math.min(devicePixelRatio,lite?.85:1.65);
+  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+  renderer.shadowMap.enabled=!lite;
+  debris.visible=!lite;
+  $('#lite').textContent=lite?say('轻量 ✓','Lite ✓'):say('轻量模式','Lite mode');
+  $('#lite').setAttribute('aria-pressed',lite);
+}
+$('#lite').onclick=()=>{lite=!lite;save('lite',lite);quality()};
+$('#near').onclick=()=>{if(!flight){near=!near;zoom=1;renderUI()}};
+let near=false;
 const heightAt=z=>.79+1.52*T.MathUtils.smoothstep(1.43-z,0,1.68);
 function dress(look){
   const pos=player?.object.position.clone()||landing;
@@ -77,114 +94,12 @@ function dress(look){
   player=new Walker(craft,4.35);
   islands[current].root.add(craft);
 }
-function mission(){
-  const gates=islands[current].gates;
-  const count=gates.filter(g=>collected.has(g.name)).length;
-  const action=count===gates.length?say('重玩本岛','Replay'):say('飞向下一环','Fly to ring');
-  $('#mission').textContent='◎  '+count+' / '+gates.length+'   ·   '+action;
-  $('#near').textContent=near?say('全景','Overview'):say('跟随飞船','Follow');
-  for(const gate of gates){
-    const done=collected.has(gate.name);
-    gate.userData.core.visible=!done;
-    gate.userData.tick.visible=done;
-    gate.userData.rim.material.opacity=done?.38:1;
-    gate.userData.halo.visible=!done;
-  }
-}
-function notify(text){
-  $('#notice').textContent=text;noticeUntil=time+2.6;
-}
-function seek(gate){
-  if(flight||collected.has(gate.name))return;
-  navigate(gate.position.x,gate.position.z);
-}
-$('#mission').onclick=()=>{
-  if(flight)return;
-  const gates=islands[current].gates;
-  const target=gates.find(g=>!collected.has(g.name));
-  if(target){
-    near=false;zoom=1;tilt=.43;angle=.34;mission();
-    seek(target);return;
-  }
-  player.stop();
-  player.object.position.copy(landing);
-  for(const g of gates)collected.delete(g.name);
-  save('rings',[...collected]);mission();
-  notify(say('本岛能量环已重置','This island’s rings have reset'));
-};
-$('#near').onclick=()=>{if(!flight){near=!near;zoom=1;mission()}};
-
-// Keep the approach from the flight rail clear and avoid the tram and trees.
-const ringLocations=[
-  [[-1.85,4.32],[2.22,4.23],[1.06,-.52]],
-  [[-1.49,4.68],[1.75,4.49],[1.41,-.51]],
-  [[-.78,2.08],[2.64,3.89],[2.18,-.49]],
-  [[-2.08,4.21],[2.02,4.26],[1.66,-.48]],
-  [[-1.86,4.33],[2.17,4.18],[1.54,-.46]]
-];
-// The rings are world-space navigation markers. Draw above opaque scenery
-// and face the camera even while the player is orbiting the island.
-function marker(geometry,color,opacity=1){
-  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({
-    color,transparent:true,opacity,depthTest:false,depthWrite:false,fog:false
-  }));
-  mesh.renderOrder=20;
-  return mesh;
-}
-for(const [i,island] of islands.entries()){
-  island.gates=ringLocations[i].map(([x,z],j)=>{
-    const gate=new T.Group();
-    gate.name=i+'-'+j;
-    const [gx,gz]=island.nav.clampToFree(x,z);
-    gate.position.set(gx,heightAt(gz)+.13,gz);
-    const rim=marker(new T.TorusGeometry(.51,.032,8,48),0x75ffff);
-    const halo=marker(new T.TorusGeometry(.51,.088,8,48),0x20eeff,.22);
-    const core=marker(new T.OctahedronGeometry(.16),0xb1ffff);
-    const tick=new T.Group();
-    for(const [dx,dy,length,rotation] of [[-.115,-.05,.23,-.78],[.091,.018,.43,.79]]){
-      const stroke=marker(new T.PlaneGeometry(length,.065),0xc0ffef,.85);
-      stroke.position.set(dx,dy,0);stroke.rotation.z=rotation;tick.add(stroke);
-    }
-    gate.add(rim,halo,core,tick);
-    gate.userData={rim,halo,core,tick,screen:new T.Vector3()};
-    island.root.add(gate);return gate;
-  });
-}
-function projectRings(){
-  for(const [i,island] of islands.entries()){
-    for(const gate of island.gates){
-      gate.visible=!flight&&i===current;
-      if(!gate.visible)continue;
-      gate.quaternion.copy(camera.quaternion);
-      const {screen,core}=gate.userData;
-      core.rotation.y=time*3;
-      gate.getWorldPosition(screen);
-      const pxPerUnit=innerHeight*camera.projectionMatrix.elements[5]/(-2*screen.applyMatrix4(camera.matrixWorldInverse).z);
-      const radius=T.MathUtils.clamp(.51*pxPerUnit,13,36);
-      gate.scale.setScalar(radius/(.51*pxPerUnit));
-      gate.userData.hitRadius=Math.max(23,radius+5);
-      screen.applyMatrix4(camera.projectionMatrix);
-      screen.x=(1+screen.x)*innerWidth/2;
-      screen.y=(1-screen.y)*innerHeight/2;
-    }
-  }
-}
-function tappedRing(x,y){
-  let closest=null,best=Infinity;
-  for(const gate of islands[current].gates){
-    if(!gate.visible||collected.has(gate.name))continue;
-    const {screen,hitRadius}=gate.userData;
-    const dist=Math.hypot(x-screen.x,y-screen.y);
-    if(dist<hitRadius&&dist<best){closest=gate;best=dist}
-  }
-  return closest;
-}
 function drive(dt){
-  const {nav,gates}=islands[current];
+  const {nav}=islands[current];
   const held=(a,b)=>Number(keys.has(a)||keys.has(b));
   const x=held('d','arrowright')-held('a','arrowleft'),z=held('s','arrowdown')-held('w','arrowup');
   const c=Math.cos(angle),s=Math.sin(angle);
-  player.speed=gates.every(g=>collected.has(g.name))?6.8:4.35;
+  player.speed=4.35;
   if(x||z){
     player.stop();
     const vx=(x*c+z*s)/Math.hypot(x,z),vz=(z*c-x*s)/Math.hypot(x,z);
@@ -199,14 +114,6 @@ function drive(dt){
   pos.y=heightAt(pos.z)+.053*Math.sin(time*3);
   player.object.rotation.x=player.moving?.11:0;
   player.object.userData.thrust(time,player.moving?1:.15);
-  for(const gate of gates){
-    if(collected.has(gate.name))continue;
-    if(Math.hypot(pos.x-gate.position.x,pos.z-gate.position.z)<.58){
-      collected.add(gate.name);save('rings',[...collected]);
-      notify(gates.every(g=>collected.has(g.name))?say('光环集齐 · 本岛推进器已升级','All rings · Boost activated'):say('获得能量环  +1','Energy ring  +1'));
-      mission();
-    }
-  }
 }
 dress(GUEST_LOOKS.find(l=>l.id===(params.get('look')||read('look')))||GUEST_LOOKS[1]);
 function resize(){
@@ -247,8 +154,9 @@ $('#closet').onclick=()=>{
 };
 $('#cv').onclick=()=>{
   const email=PROFILE.emailParts.join('@');
-  open('<h2>'+t(PROFILE.name)+'</h2><a href="mailto:'+email+'">'+say('联系我','Email me')+' ↗</a>'+
-    ['gz-desk','ox-library','ox-irise','ox-shop','hku-market','hku-image','hk-green','hk-edelman','penn-desk','job0','job1','job2','job3'].map(id=>'<h3>'+title(id)+'</h3>'+details(id)).join(''));
+  open('<h2>'+t(PROFILE.name)+'</h2><a href="mailto:'+email+'">'+say('联系我','Email me')+' ↗</a> <button id="projects">'+say('项目与研究 ↓','Projects ↓')+'</button>'+
+    ['gz-desk','ox-library','ox-irise','ox-shop','hku-market','hku-image','hk-green','hk-edelman','penn-desk','job0','job1','job2','job3'].map(id=>'<h3 id="cv-'+id+'">'+title(id)+'</h3>'+details(id)).join(''));
+  $('#projects').onclick=()=>$('#cv-job3').scrollIntoView({block:'start'});
 };
 function progress(){
   const {stops}=islands[current],d=atlas[current];
@@ -256,7 +164,9 @@ function progress(){
   stops.forEach(s=>s.button.classList.toggle('seen',visited.has(s.id)));
 }
 function renderUI(){
-  mission();
+  quality();
+  route.paint();
+  $('#near').textContent=near?say('全景','Overview'):say('跟随飞船','Follow');
   const d=atlas[current];
   $('h1').textContent=current===4?say(d[1],d[0]):d[0];
   $('h1').classList.toggle('career',current===4);
@@ -280,6 +190,8 @@ function renderUI(){
     b.onclick=()=>discover(s);$('#pins').append(b);
   }
   $('#pins').hidden=!!flight;
+  $('#book').disabled=!!flight;
+  $('#beacon').hidden=!!flight||route.open();
   $('#closet').disabled=!!flight;
   $('#tools').hidden=!!flight;
   if(flight)$('#next').textContent=flight.fast?say('加速中  ×2','Boost  ×2'):say('加速  »','Boost  »');
@@ -358,9 +270,14 @@ canvas.onpointerup=e=>{
   if(!pressed||pressed.id!==e.pointerId)return;
   const {drag}=pressed;pressed=null;if(drag||flight)return;
   ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+  camera.updateMatrixWorld();
   const {root,stops}=islands[current];
-  const ring=tappedRing(e.clientX,e.clientY);
-  if(ring)return seek(ring);
+  const target=ray.intersectObject(stages[current].group,true)[0];
+  if(target){
+    if(!route.open()||route.experiment())route.interact(route.experiment()?target.object.userData.shop:undefined);
+    return;
+  }
+  if(route.open())return;
   const hit=ray.intersectObjects(stops.map(s=>s.group),true)[0];
   if(hit)return discover(stops.find(s=>s.group===hit.object.parent));
   const upper=ray.ray.intersectPlane(new T.Plane(V(0,1,0),-root.position.y-1.52),V());
@@ -369,18 +286,29 @@ canvas.onpointerup=e=>{
   if(p&&p.sub(root.position).length()<6.2)navigate(p.x,p.z);
 };
 canvas.onwheel=e=>{zoom=T.MathUtils.clamp(zoom+e.deltaY*.00065,.65,1.38)};
-window.onkeydown=e=>{if(!dialog.open)keys.add(e.key.toLowerCase())};
+window.onkeydown=e=>{
+  if(dialog.open)return;
+  if(route.open()){if(e.key==='Escape')route.close();return}
+  keys.add(e.key.toLowerCase());
+};
 window.onkeyup=e=>keys.delete(e.key.toLowerCase());
 window.onblur=()=>keys.clear();
 
-function fly(dest){
+let returnTrail;
+function fly(dest,chapter=false,ending=false){
   if(flight||dest===current)return;
-  player.stop();pressed=null;near=false;
+  route.close();keys.clear();player.stop();pressed=null;near=false;
   const step=Math.sign(dest-current);
   const from=islands[current].root.position;
   const points=[player.object.position.clone().add(from)];
   points.push(from.clone().add(V(player.x,3.35,Math.max(2.6,player.z))),from.clone().add(V(-2.8,2.15,4.2)));
-  for(let i=current;i!==dest;i+=step){
+  if(ending){
+    const home=islands[0].root.position;
+    const link=new T.CatmullRomCurve3([from.clone().add(V(-4,1,4)),from.clone().add(V(-15,7,15)),V(-58,7,-21),V(-19,6,12),home.clone().add(V(-4,1,4))]);
+    points.push(...link.getSpacedPoints(200));
+    returnTrail=new T.Mesh(new T.TubeGeometry(link,240,.115,8,false),new T.MeshBasicMaterial({color:0xffdb90,transparent:true,opacity:.94}));
+    scene.add(returnTrail);
+  }else for(let i=current;i!==dest;i+=step){
     const path=rails[step>0?i:i-1].curve.getSpacedPoints(72);
     if(step<0)path.reverse();
     points.push(...path.slice(i===current?0:1));
@@ -390,11 +318,11 @@ function fly(dest){
   const end=islands[dest].root.position;
   points.push(end.clone().add(V(-3.3,2.44,3.46)),end.clone().add(V(-.74,2.05,2.52)),end.clone().add(landing));
   const curve=new T.CatmullRomCurve3(points);
-  flight={curve,dest,last:performance.now(),elapsed:0,fast:false,duration:2600+850*Math.abs(dest-current),angle,tilt,zoom};
+  flight={curve,dest,chapter,ending,last:performance.now(),elapsed:0,fast:false,duration:2600+850*Math.abs(dest-current),angle,tilt,zoom};
   scene.attach(player.object);renderUI();
 }
 function travel(){
-  const {curve,duration,dest}=flight;
+  const {curve,duration,dest,chapter,ending}=flight;
   const now=performance.now();
   flight.elapsed+=(now-flight.last)*(flight.fast?2:1);
   flight.last=now;
@@ -408,15 +336,26 @@ function travel(){
   angle=T.MathUtils.lerp(flight.angle,.34,p);tilt=T.MathUtils.lerp(flight.tilt,.43,p);zoom=T.MathUtils.lerp(flight.zoom,1,p);
   const origin=islands[current].root.position,end=islands[dest].root.position;
   focus.lerpVectors(origin,end,p).lerp(player.object.position,.94*Math.sin(Math.PI*p));
+  if(ending){
+    focus.copy(player.object.position).lerp(origin,(1-p)**18).lerp(end,p**18);
+    flightZoom=1+1.45*Math.sin(Math.PI*p);
+    returnTrail.geometry.setDrawRange(0,Math.ceil(p*240)*48);
+  }
   if(u===1){
+    if(returnTrail){
+      scene.remove(returnTrail);returnTrail.geometry.dispose();returnTrail.material.dispose();returnTrail=null;
+    }
     current=dest;flight=null;islands[current].root.add(player.object);
     player.heading=player.object.rotation.y;
     player.object.position.copy(landing);player.face(.22,5);
     params.set('island',current);history.replaceState(null,'','?'+params);renderUI();
+    route.arrive(chapter,ending);
   }
 }
-let flightZoom=1;
-function frame(){
+let flightZoom=1,inspect=0,detail=0,lastFrame=0;
+function frame(ms){
+  if(lite&&ms-lastFrame<32){requestAnimationFrame(frame);return}
+  lastFrame=ms;
   const dt=Math.min(.08,clock.getDelta());time+=dt;
   if(flight)travel();
   else{
@@ -424,19 +363,32 @@ function frame(){
     focus.copy(islands[current].root.position);
     if(near)focus.addScaledVector(player.object.position,.78);
   }
-  $('#notice').hidden=time>noticeUntil;
+
   if(!flight)flightZoom=1;
   const wide=camera.aspect>1.15;
-  const distance=Math.max(23,22/camera.aspect)*zoom*(near?.59:1)*flightZoom;
+  const compact=matchMedia('(max-width:850px) and (orientation:portrait)').matches;
+  inspect=T.MathUtils.damp(inspect,route.open()?1:0,7,dt);
+  if(route.open()){near=false;keys.clear()}
+  detail=T.MathUtils.damp(detail,route.experiment()?1:0,7,dt);
+  if(route.open()&&!pressed){
+    tilt=T.MathUtils.damp(tilt,.43,5,dt);
+    angle=T.MathUtils.damp(angle,.18,5,dt);
+    zoom=T.MathUtils.damp(zoom,1,5,dt);
+  }
+  const normal=Math.max(24.5,22/camera.aspect)*zoom*(near?.59:1)*flightZoom;
+  const distance=T.MathUtils.lerp(normal,T.MathUtils.lerp(Math.max(26,23/camera.aspect),Math.max(14,13/camera.aspect),detail),inspect);
   scene.fog.density=.018*21/distance;
   const target=focus.clone().add(V(0,near?.36:1.56,0));
+  target.addScaledVector(V(0,-.34,5.1),detail);
   camera.position.setFromSphericalCoords(distance,Math.PI/2-tilt,angle).add(target);
   camera.lookAt(target);
-  camera.setViewOffset(innerWidth,innerHeight,wide&&!near?-innerWidth*.102:0,innerHeight*(wide?.028:.065),innerWidth,innerHeight);
+  const offsetX=T.MathUtils.lerp(wide&&!near?-.102:0,compact?0:-.195,inspect);
+  const offsetY=T.MathUtils.lerp(wide?.028:.065,compact?.24:0,inspect);
+  camera.setViewOffset(innerWidth,innerHeight,innerWidth*offsetX,innerHeight*offsetY,innerWidth,innerHeight);
   camera.updateMatrixWorld();
   sun.target.position.copy(focus);sun.position.copy(focus).add(V(-6,12,8));
   moon.position.copy(focus).add(V(7,-4,-31));
-  islands.forEach(({root},i)=>root.visible=!!flight||i===current||i===current+1);
+  islands.forEach(({root},i)=>root.visible=!!flight||i===current||(!lite&&i===current+1));
   rails.forEach(({group},i)=>{
     group.visible=!!flight||i===current||i===current+1||current===4&&i===3;
     group.children.forEach(m=>m.material.color.set(i===current?0xffdfaa:0x92dfff));
@@ -452,8 +404,18 @@ function frame(){
     stop.button.style.left=(1+p.x)*innerWidth/2+'px';
     stop.button.style.top=(1-p.y)*innerHeight/2+'px';
   }
-  projectRings();
+  const marker=stages[current].group.localToWorld(V(0,.25,.95)).project(camera);
+  const beacon=$('#beacon');
+  beacon.style.left=T.MathUtils.clamp((1+marker.x)*innerWidth/2,74,innerWidth-74)+'px';
+  beacon.style.top=T.MathUtils.clamp((1-marker.y)*innerHeight/2,120,innerHeight-(innerWidth<760?142:109))+'px';
   renderer.render(scene,camera);
   requestAnimationFrame(frame);
 }
-renderUI();frame();
+const guided=params.has('guided'),resume=params.has('resume');
+params.delete('guided');params.delete('resume');
+if(guided||resume)history.replaceState(null,'','?'+params);
+renderUI();
+if(resume)$('#cv').click();
+else if(guided)route.begin();
+else if(performance.getEntriesByType('navigation')[0]?.type==='reload')route.restore();
+requestAnimationFrame(frame);

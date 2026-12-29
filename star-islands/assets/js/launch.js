@@ -46,10 +46,11 @@ function choose(look){
   render();
 }
 function render(){
-  $('#intro').textContent=say('从地球出发，飞过我的五座人生岛屿。','From Earth to the five islands of my life.');
+  $('#intro').textContent=say('小时候，我爱逛街。后来我开始好奇，一家小店能走多远？','I loved browsing shops. Then I began to wonder how far one little shop could go.');
+  $('#resume').textContent=say('履历与联系','Résumé & contact');
   $('#lang').textContent=say('EN','中文');
-  $('#launch').textContent=say('点火升空  ↗','Launch  ↗');
-  $('#direct').textContent=say('直接进入星岛','Explore directly');
+  $('#launch').textContent=say('起飞 · 引导旅程  ↗','Guided Journey  ↗');
+  $('#direct').textContent=say('自由探索','Free exploration');
   $('#skip').textContent=say('跳过','Skip');
   $('#looks').replaceChildren();
   for(const l of GUEST_LOOKS){
@@ -63,15 +64,17 @@ $('#lang').onclick=()=>{toggleLang();render()};
 let leaving=false;
 function arrive(){
   if(leaving)return;
-  leaving=true;location.href='islands.html?look='+selected.id;
+  leaving=true;location.href='islands.html?look='+selected.id+(start?'&guided=1':'');
 }
+$('#resume').onclick=()=>location.href='islands.html?resume=1';
 $('#direct').onclick=$('#skip').onclick=arrive;
 $('#launch').onclick=()=>{
   start=performance.now();$('main').hidden=true;$('aside').hidden=false;
 };
 function resize(){
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setSize(innerWidth,innerHeight,false);
+  let lite=false;try{lite=localStorage.getItem('livy.atlas.lite')==='true'}catch{}
+  renderer.setPixelRatio(Math.min(lite?1:2,devicePixelRatio));renderer.setSize(innerWidth,innerHeight,false);
 }
 resize();window.onresize=resize;
 window.onpageshow=e=>{if(e.persisted)location.reload()};
