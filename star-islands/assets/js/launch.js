@@ -1,9 +1,11 @@
+import {createSurface} from './resolution.js';
 import * as T from 'three';
 import {shuttle} from './shuttle.js';
 import {GUEST_LOOKS,SKINS,lookSvg} from './avatar.js';
 import {getLang,t,toggleLang} from './i18n.js';
 const $=s=>document.querySelector(s),say=(zh,en)=>getLang()==='zh'?zh:en;
 const renderer=new T.WebGLRenderer({canvas:$('#space'),antialias:true,alpha:true});
+const fitSurface=createSurface(renderer);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(42,1,.03,500);
 const key=new T.DirectionalLight(0xffeed0,3.1),rim=new T.DirectionalLight(0x76daff,3.6);
 key.position.set(6,6,2);rim.position.set(-5,3,-4);
@@ -74,7 +76,7 @@ $('#launch').onclick=()=>{
 function resize(){
   cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
   let lite=false;try{lite=localStorage.getItem('livy.atlas.lite')==='true'}catch{}
-  renderer.setPixelRatio(Math.min(lite?1:2,devicePixelRatio));renderer.setSize(innerWidth,innerHeight,false);
+  fitSurface(lite);
 }
 resize();window.onresize=resize;
 window.onpageshow=e=>{if(e.persisted)location.reload()};

@@ -1,11 +1,12 @@
+import {createSurface} from './resolution.js';
 import {journey} from './journey.js?v=orbit1';
-import {station} from './stations.js?v=orbit1';
+import {station} from './stations.js?v=hd1';
 import * as T from 'three';
 import {shuttle} from './shuttle.js';
 import {Walker,GUEST_LOOKS,SKINS,lookSvg} from './avatar.js';
 import {getLang,t,toggleLang} from './i18n.js';
 import {CAREER,LOFT,PANELS,PROFILE} from './content.js?v=portraits2';
-import {buildIsland} from './archipelago.js?v=rings3';
+import {buildIsland} from './archipelago.js?v=hd1';
 
 const $=s=>document.querySelector(s), V=(...a)=>new T.Vector3(...a);
 const canvas=$('#space'), dialog=$('dialog'), params=new URLSearchParams(location.search);
@@ -18,15 +19,15 @@ const atlas=[
   ['Professional Experience','专业经历','2023–2026','实习与个人研究','Work & research']
 ];
 const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
+const fitSurface=createSurface(renderer);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(38,1,.1,240);
-scene.fog=new T.FogExp2(0x090c1b,.019);
+scene.fog=new T.Fog(0x090c1b,29,68);
 const sun=new T.DirectionalLight(0xffe1bc,2.65);
 sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:45});
-sun.shadow.mapSize.set(1536,1536);
+sun.shadow.mapSize.set(2048,2048);
 sun.shadow.normalBias=.023;
 const rim=new T.DirectionalLight(0x93c9ff,1.75);
 rim.position.set(2,5,-8);
@@ -69,17 +70,17 @@ const skin=SKINS.find(s=>s===(params.get('skin')||read('skin')))||SKINS[1];
 const keys=new Set(),focus=V(),clock=new T.Clock();
 const landing=V(.22,.79,2.19);
 const stages=islands.map((island,i)=>station(i,island));
-let lite=read('lite')??(navigator.hardwareConcurrency<=4);
+let lite=read('lite')===true;
 const route=journey({read,save,index:()=>current,travel:fly,
   updateScene:(i,...args)=>stages[i].update(...args),
   resetViews:()=>{visited.clear();save('visited','');progress()}
 });
 function quality(){
-  const ratio=Math.min(devicePixelRatio,lite?.85:1.65);
-  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+  fitSurface(lite);
   renderer.shadowMap.enabled=!lite;
   debris.visible=!lite;
-  $('#lite').textContent=lite?say('轻量 ✓','Lite ✓'):say('轻量模式','Lite mode');
+  $('#lite').textContent=lite?say('画质 · 轻量','Quality · Lite'):say('画质 · 高清','Quality · HD');
+  $('#lite').title=lite?say('切换至高清','Switch to HD'):say('切换至轻量模式','Switch to Lite');
   $('#lite').setAttribute('aria-pressed',lite);
 }
 $('#lite').onclick=()=>{lite=!lite;save('lite',lite);quality()};
@@ -117,7 +118,7 @@ function drive(dt){
 }
 dress(GUEST_LOOKS.find(l=>l.id===(params.get('look')||read('look')))||GUEST_LOOKS[1]);
 function resize(){
-  renderer.setSize(innerWidth,innerHeight,false);
+  fitSurface(lite);
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
 }
@@ -377,7 +378,9 @@ function frame(ms){
   }
   const normal=Math.max(24.5,22/camera.aspect)*zoom*(near?.59:1)*flightZoom;
   const distance=T.MathUtils.lerp(normal,T.MathUtils.lerp(Math.max(26,23/camera.aspect),Math.max(14,13/camera.aspect),detail),inspect);
-  scene.fog.density=.018*21/distance;
+  // Preserve local contrast on the active island, soften only the background.
+  scene.fog.near=distance+5;
+  scene.fog.far=distance+47;
   const target=focus.clone().add(V(0,near?.36:1.56,0));
   target.addScaledVector(V(0,-.34,5.1),detail);
   camera.position.setFromSphericalCoords(distance,Math.PI/2-tilt,angle).add(target);

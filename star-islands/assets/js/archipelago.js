@@ -48,7 +48,7 @@ export function buildIsland(index,origin){
     ctx.fillStyle=color;ctx.fillRect(0,0,512,256);
     ctx.fillStyle=ink;ctx.textAlign='center';ctx.font='bold 112px Georgia';
     ctx.fillText(words,256,166,475);
-    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
+    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
     const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
     mesh.position.set(0,y,z);group.add(mesh);return mesh;
   }

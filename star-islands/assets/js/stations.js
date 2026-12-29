@@ -42,7 +42,7 @@ export function station(i,island){
       pen.fillStyle='#1a2738';pen.fillRect(0,0,256,64);
       pen.font='bold 52px Georgia';pen.fillStyle='#fff2cf';pen.textAlign='center';
       pen.fillText(brands[j].name,128,51);
-      const logo=new T.CanvasTexture(tile);logo.colorSpace=T.SRGBColorSpace;
+      const logo=new T.CanvasTexture(tile);logo.colorSpace=T.SRGBColorSpace;logo.anisotropy=4;
       const plate=new T.Mesh(new T.PlaneGeometry(1.12,.27),new T.MeshBasicMaterial({map:logo}));
       plate.position.set(0,1.062,.58);shop.add(plate);
       const lamp=part(shop,mint,0,1.12,0,1.4,.097,.93);
