@@ -166,13 +166,30 @@ export const DECKS = [
 export const PANELS = {
   // --- Deck 01 · Guangzhou -----------------------------------------------------------------
   'gz-window': {
-    kicker: { en: 'Deck 01 · Guangzhou · 2013–2016', zh: '第一层 · 广州 · 2013–2016' },
-    title: { en: 'Rain on wooden windows', zh: '木窗上的雨' },
-    body: [
-      { p: { en: 'Before I travelled anywhere, there was Guangzhou: humid air, rain on the windows, banyan shade across the street, the city blurred in the water.', zh: '在去任何地方之前，先有广州：潮湿的空气，打在窗上的雨，街对面榕树的影子，倒映在水里、看不太清的城市。' } },
-      { p: { en: 'Each window on this island holds a memory. This is the question my journey starts from: where did I begin?', zh: '这座岛的每扇窗都是一段记忆。我的旅程从这个问题开始：我从哪里开始？' } },
-      // TODO: Livy's own Guangzhou memories (one per window).
-    ],
+    "title": {
+      "zh": "好奇心有了形状",
+      "en": "When curiosity took shape"
+    },
+    "body": [
+      {
+        "meta": {
+          "zh": "广州市南武中学 · 初中 · 2013–2016",
+          "en": "Guangzhou Nanwu Middle School · 2013–2016"
+        }
+      },
+      {
+        "p": {
+          "zh": "2013 年到 2016 年，我在广州市南武中学读初中。那几年，我对世界的好奇渐渐有了具体的形状。读历史时，我会想，过去的选择怎样影响今天的政治？学科学时，我又好奇，人们如何从观察中找到规律，再用数学把它们写下来？",
+          "en": "At Nanwu, my curiosity about the world began to take the shape of specific questions. Reading history, I wondered how past decisions shaped the politics of the present. In science, I wanted to know how people found patterns in what they observed and put those patterns into mathematics."
+        }
+      },
+      {
+        "p": {
+          "zh": "我也开始对宗教感兴趣，想知道不同的人如何理解生命、安放信念。与此同时，我发现自己很享受创作。有些想法还说不清楚，换成颜色、线条和形状，反而能让人看见。艺术就这样成了我表达自己的一种方式。",
+          "en": "I was also drawn to religion and the different ways people made sense of life through faith. At the same time, I discovered how much I loved making things. Colour, line and form could bring an idea into focus before I had the words for it. Art became a language of my own."
+        }
+      }
+    ]
   },
   'gz-desk': {
     kicker: { en: 'Deck 01 · Guangzhou', zh: '第一层 · 广州' },
@@ -201,15 +218,96 @@ export const PANELS = {
 
   // --- Deck 02 · Oxford --------------------------------------------------------------------
   'ox-library': {
-    kicker: { en: 'Deck 01 · Oxford · 2016–2021', zh: '第一层 · 牛津 · 2016–2021' },
-    title: { en: 'Headington School', zh: 'Headington School' },
-    body: [
-      { meta: { en: 'Oxford, UK · GCSE · A-Level', zh: '英国牛津 · GCSE · A-Level' } },
-      { p: { en: 'I left home for a boarding school in Oxford. Stone walls, long corridors, rain, a library with dark wood shelves.', zh: '我离开家，去了牛津的一所寄宿学校。石墙、长长的走廊、雨，还有深色木书架的图书馆。' } },
-      { p: { en: 'This is where I did my GCSEs and A-Levels, and learned to grow up between two cultures.', zh: '我在这里读完了 GCSE 和 A-Level，也在这里学会了在两种文化之间长大。' } },
-      { p: { en: 'I also began to notice how clothing could carry a point of view.', zh: '我也从这里开始留意服装如何表达一种观点。' } },
-      // TODO: subjects / grades if Livy wants them here.
-    ],
+    "title": {
+      "zh": "在牛津读中学",
+      "en": "My school years in Oxford"
+    },
+    "body": [
+      {
+        "meta": {
+          "zh": "Headington School · 英国牛津 · 2016–2021",
+          "en": "Headington School · Oxford, UK · 2016–2021"
+        }
+      },
+      {
+        "p": {
+          "zh": "我离开广州，来到英国牛津的 Headington School 寄宿，在这里完成了 GCSE 和 A-Level 课程。记忆里的牛津，有雨天的长廊，也有图书馆里一排排深色的木书架。",
+          "en": "I left Guangzhou to board at Headington School in Oxford, where I completed my GCSEs and A-levels. I remember long corridors on rainy days and rows of dark wooden shelves in the library."
+        }
+      },
+      {
+        "p": {
+          "zh": "在两种文化之间生活，我开始留意人们表达自己的不同方式。一件衣服的剪裁、一段音乐的节奏，都能让人看见一点个性。",
+          "en": "Living between two cultures made me more attentive to how people express themselves, from the cut of a jacket to the rhythm of a song."
+        }
+      }
+    ]
+  },
+  'ox-band': {
+    "title": {
+      "zh": "课后的爵士乐",
+      "en": "Jazz after class"
+    },
+    "body": [
+      {
+        "p": {
+          "zh": "中学时，放学后我喜欢弹贝斯和吉他，最常弹的是爵士乐。弹贝斯时，我喜欢跟着鼓点找律动。换到吉他上，同一段音乐又多了和弦与旋律的变化。",
+          "en": "At secondary school, I spent much of my free time playing bass and guitar. Jazz was the style I returned to most often. On bass, I listened for the groove in the drums. On guitar, I heard the same music through its chords and melodies."
+        }
+      }
+    ]
+  },
+  'ox-irise': {
+    "title": {
+      "zh": "校园义卖的一天",
+      "en": "A campus fundraiser"
+    },
+    "body": [
+      {
+        "meta": {
+          "zh": "Irise International · 学生大使 · 2019.03–2020.01",
+          "en": "Irise International · Student Ambassador · Mar 2019 – Jan 2020"
+        }
+      },
+      {
+        "p": {
+          "zh": "这场校园义卖从一批手工饰品开始。作为 Irise International 的学生大使，我制定了筹款计划，和项目负责人协调由非洲女性制作的饰品，让饰品供应与筹款计划相配合。",
+          "en": "Our campus fundraiser began with handmade accessories. As a student ambassador for Irise International, I planned the fundraiser and worked with project representatives to source pieces made by women in Africa."
+        }
+      },
+      {
+        "p": {
+          "zh": "我设计宣传材料，向同学们介绍饰品背后的故事和善款的用途。最终，我们筹得 560 英镑，超过了原定目标，支持女性经济自主和经期健康教育。",
+          "en": "I designed campaign materials and spoke to fellow students about the makers and the purpose of the fundraiser. We raised £560, exceeding our target and supporting women’s economic empowerment and menstrual health education."
+        }
+      }
+    ]
+  },
+  'ox-shop': {
+    "title": {
+      "zh": "从服装草图到淘宝店",
+      "en": "From sketches to a Taobao store"
+    },
+    "body": [
+      {
+        "meta": {
+          "zh": "Lost in Odor · 服装品牌联合创始人 · 2020.08–2023.03",
+          "en": "Lost in Odor · Co-founder · Aug 2020 – Mar 2023"
+        }
+      },
+      {
+        "p": {
+          "zh": "还在牛津读书时，我和合伙人创立了服装品牌 Lost in Odor，在淘宝上直接面向顾客销售。以前我设计衣服，先想的是自己喜欢什么。开店以后，我多了一个问题：谁会穿它，又会在什么场合穿？",
+          "en": "While still at school in Oxford, I co-founded Lost in Odor, a clothing brand selling directly to customers on Taobao. I used to start a design by asking what I liked. Running a shop added another question. Who would wear it, and where?"
+        }
+      },
+      {
+        "p": {
+          "zh": "我们一起开发产品、分配营销预算，也一起打理店铺的日常运营。我把顾客反馈和销售数据放在一起看，调整产品定位和面向不同客群的推广方式。品牌的线上关注者逐渐超过了 7,000 人。",
+          "en": "My co-founder and I developed products, set marketing budgets and ran the shop together. I paired customer feedback with sales data to refine our positioning and tailor campaigns to different audiences. Our online following grew to over 7,000."
+        }
+      }
+    ]
   },
   'ox-landmark': {
     kicker: { en: 'Deck 01 · Oxford', zh: '第一层 · 牛津' },
@@ -238,21 +336,96 @@ export const PANELS = {
     ],
   },
   'hku-landmark': {
-    kicker: { en: 'Deck 01 · Hong Kong', zh: '第一层 · 香港' },
-    title: { en: 'HKU Station', zh: '香港大学站' },
-    body: [
-      { p: { en: 'The MTR sign points to HKU, on the edge of the Pok Fu Lam neighbourhood where I studied and found my way around the city.', zh: '港铁站牌指向香港大学，也指向薄扶林一带——我在这里读书，也在这里慢慢熟悉这座城市。' } },
-      { meta: { en: 'The MTR station is named HKU; Pok Fu Lam is the surrounding neighbourhood.', zh: '港铁站的真实名称是“香港大学站”；薄扶林是它所在的周边地区。' } },
-    ],
+    "title": {
+      "zh": "薄扶林",
+      "en": "Pok Fu Lam"
+    },
+    "body": [
+      {
+        "p": {
+          "zh": "在香港大学读书时，我慢慢熟悉了薄扶林。大学的红砖楼、山坡和街道，连在一起，成了我记忆里香港的样子。",
+          "en": "During my years at the University of Hong Kong, I came to know Pok Fu Lam through its hillside streets and the red brick buildings of the campus."
+        }
+      }
+    ]
   },
   'hku-image': {
-    kicker: { en: 'Deck 01 · Hong Kong · Image', zh: '第一层 · 香港 · 图像' },
-    title: { en: 'Art history and visual culture', zh: '艺术史与视觉文化' },
-    body: [
-      { meta: { en: 'The University of Hong Kong · Minor in Arts History', zh: '香港大学 · 辅修艺术史' } },
-      { p: { en: 'Exhibition catalogues, paintings, brands and images. My second minor was Arts History.', zh: '展览图录、绘画、品牌和图像。我的第二个辅修是艺术史。' } },
-      { p: { en: 'My earlier exhibition idea was about butterflies: how short life is, and how it changes and transforms. That idea became part of this journey.', zh: '我之前做过一个关于蝴蝶的策展：生命的短暂、变化和转化。那次策展的灵感也跟着我来到了这座岛。' } },
-    ],
+    "title": {
+      "zh": "蝶变 · 一场微型展览",
+      "en": "Metamorphosis · A miniature exhibition"
+    },
+    "body": [
+      {
+        "meta": {
+          "zh": "香港大学 · 艺术史辅修 · 艺术史与视觉研究",
+          "en": "The University of Hong Kong · Art History minor · Visual studies"
+        }
+      },
+      {
+        "p": {
+          "zh": "在港大辅修艺术史时，我开始留意一件作品怎样被观看。同一只蝴蝶，停在画框里和悬在观众眼前，会让人想到同一件事吗？",
+          "en": "During my art history minor at HKU, I grew interested in the way we look at art. Would a butterfly in a frame make us think of the same things as one suspended right in front of us?"
+        }
+      },
+      {
+        "p": {
+          "zh": "我曾以蝴蝶为主题做过策展，想谈生命的短暂，也想谈变化和转化。岛上的小展厅延续了这个想法。沿着三幅画看过去，最后一只蝴蝶飞出了画框。",
+          "en": "I once developed a butterfly exhibition about the brevity of life and the possibility of transformation. This little gallery revisits that idea. Follow the three pictures and the last butterfly slips out of its frame."
+        }
+      }
+    ]
+  },
+  'hk-edelman': {
+    "title": {
+      "zh": "把味道写进品牌故事",
+      "en": "Telling stories through food"
+    },
+    "body": [
+      {
+        "meta": {
+          "zh": "Edelman International · 餐饮组公关实习生 · 北京 · 2022.06–08",
+          "en": "Edelman International · F&B PR Intern · Beijing · Jun – Aug 2022"
+        }
+      },
+      {
+        "p": {
+          "zh": "在爱德曼餐饮组实习时，我深度参与了万豪国际的「Taste of Wonders」传播项目。从行业调研、内容创作，到与达人和消费者创作者（KOL、KOC）沟通合作，我也跟踪传播数据，协调团队内部的信息。",
+          "en": "On Edelman’s food and beverage team, I played a key role in Marriott International’s “Taste of Wonders” campaign. I researched the industry, created content, coordinated with influencers and consumer creators, tracked campaign data and kept the team informed."
+        }
+      },
+      {
+        "p": {
+          "zh": "我还为新奇士（Sunkist）的社交账号撰写内容，为「618」等重要促销节点构思创意。同样是介绍一种水果，日常分享和大促文案需要找到不同的语气。",
+          "en": "I also wrote social content for Sunkist and developed ideas for major retail events including the 618 shopping festival. Talking about the same fruit demanded a different voice in an everyday post and a sales campaign."
+        }
+      }
+    ]
+  },
+  'hk-green': {
+    "title": {
+      "zh": "一份会变化的内容日历",
+      "en": "A social calendar in motion"
+    },
+    "body": [
+      {
+        "meta": {
+          "zh": "Green Hospitality · 社交媒体实习生 · 香港 · 2022.01–04",
+          "en": "Green Hospitality · Social Media Intern · Hong Kong · Jan – Apr 2022"
+        }
+      },
+      {
+        "p": {
+          "zh": "在 Green Hospitality，我负责社交媒体内容日历和账号的日常运营。我追踪媒体趋势，按账号的语气写文案、设计配图，再根据受众反应调整选题和发布时间。",
+          "en": "At Green Hospitality, I managed the social media calendar and day-to-day publishing. I followed media trends, wrote in the voice of each account and designed post visuals, adapting topics and timing to audience response."
+        }
+      },
+      {
+        "p": {
+          "zh": "三个月内，Instagram 新增了 111 位关注者，LinkedIn 新增了 165 位。",
+          "en": "Over three months, the accounts gained 111 followers on Instagram and 165 on LinkedIn."
+        }
+      }
+    ]
   },
   'hku-table': {
     kicker: { en: 'Deck 01 · Where the rooms meet', zh: '第一层 · 两间屋的交汇处' },

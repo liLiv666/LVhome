@@ -84,3 +84,4 @@ nav{width:68%}footer{align-items:center}
 @media(max-width:760px){#tools{top:70px;font-size:11px}#notice{width:80%}}
 @media(max-height:530px){#tools{top:57px}}
 #tools[hidden]{display:none}
+h1.career{font-size:clamp(33px,4.6vw,72px);max-width:8em;line-height:1.06}html[lang="zh-CN"] h1.career{font-style:normal;font-family:"Songti SC",serif;letter-spacing:.03em}

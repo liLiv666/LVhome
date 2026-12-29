@@ -2,8 +2,8 @@ import * as T from 'three';
 import {shuttle} from './shuttle.js';
 import {Walker,GUEST_LOOKS,SKINS,lookSvg} from './avatar.js';
 import {getLang,t,toggleLang} from './i18n.js';
-import {CAREER,LOFT,PANELS,PROFILE} from './content.js';
-import {buildIsland} from './archipelago.js';
+import {CAREER,LOFT,PANELS,PROFILE} from './content.js?v=portraits2';
+import {buildIsland} from './archipelago.js?v=portraits2';
 
 const $=s=>document.querySelector(s), V=(...a)=>new T.Vector3(...a);
 const canvas=$('#space'), dialog=$('dialog'), params=new URLSearchParams(location.search);
@@ -13,7 +13,7 @@ const atlas=[
   ['Oxford','牛津','2016–2021','英国寄宿生活','Headington School'],
   ['Hong Kong','香港','2021–2025','香港大学','HKU · Economics'],
   ['Philadelphia','费城','2025–2026','宾夕法尼亚大学','Penn · IMPA'],
-  ['Research','研究','2023–2026','实习与个人研究','Work & research']
+  ['Professional Experience','专业经历','2023–2026','实习与个人研究','Work & research']
 ];
 const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));
@@ -95,7 +95,8 @@ $('#mission').onclick=()=>{
 };
 $('#near').onclick=()=>{if(!flight){near=!near;zoom=1;mission()}};
 for(const [i,island] of islands.entries()){
-  island.gates=[[-2.1,4.25],[2.18,4.16],[2.18,-.49]].map(([x,z],j)=>{
+  const targets=i===1?[[-1.49,4.68],[1.75,4.49],[1.41,-.51]]:i===2?[[-3.72,3.22],[2.64,3.89],[2.18,-.49]]:[[-2.1,4.25],[2.18,4.16],[2.18,-.49]];
+  island.gates=targets.map(([x,z],j)=>{
     const gate=new T.Group();
     gate.name=i+'-'+j;
     const pos=island.nav.clampToFree(x,z);
@@ -180,7 +181,7 @@ $('#closet').onclick=()=>{
 $('#cv').onclick=()=>{
   const email=PROFILE.emailParts.join('@');
   open('<h2>'+t(PROFILE.name)+'</h2><a href="mailto:'+email+'">'+say('联系我','Email me')+' ↗</a>'+
-    ['gz-desk','ox-library','hku-market','hku-image','penn-desk','job0','job1','job2','job3'].map(id=>'<h3>'+title(id)+'</h3>'+details(id)).join(''));
+    ['gz-desk','ox-library','ox-irise','ox-shop','hku-market','hku-image','hk-green','hk-edelman','penn-desk','job0','job1','job2','job3'].map(id=>'<h3>'+title(id)+'</h3>'+details(id)).join(''));
 };
 function progress(){
   const {stops}=islands[current],d=atlas[current];
@@ -190,7 +191,8 @@ function progress(){
 function renderUI(){
   mission();
   const d=atlas[current];
-  $('h1').textContent=d[0];
+  $('h1').textContent=current===4?say(d[1],d[0]):d[0];
+  $('h1').classList.toggle('career',current===4);
   $('#date').textContent='━━  '+d[2]+'   /   '+say(d[1], '0'+(current+1)+'   ·   05');
   $('#closet').textContent=say('换装','Outfit');
   $('#cv').textContent=say('履历','Résumé');
@@ -201,7 +203,7 @@ function renderUI(){
   $('nav').replaceChildren();
   atlas.forEach(([name,zh,date],i)=>{
     const b=document.createElement('button');
-    b.innerHTML='<span>'+date+'</span>'+say(zh,name);
+    b.innerHTML='<span>'+date+'</span>'+say(zh,i===4?'Career':name);
     b.classList.toggle('active',i===current);b.onclick=()=>fly(i);$('nav').append(b);
   });
   $('#pins').replaceChildren();
@@ -227,7 +229,45 @@ function discover(stop){
   stop.start=time;visited.add(stop.id);save('visited',[...visited].join(','));progress();
   const p=stop.group.position;
   navigate(p.x,stop.base?-.44:p.z+.8);
-  open('<small>'+atlas[current][0]+'   /   '+atlas[current][2]+'</small><h2>'+title(stop.id)+'</h2>'+details(stop.id));
+  const period={'ox-irise':'2019–2020','ox-shop':'2020–2023','hk-green':'2022','hk-edelman':'2022'}[stop.id]||atlas[current][2];
+  open('<small>'+atlas[current][0]+'   /   '+period+'</small><h2>'+title(stop.id)+'</h2>'+details(stop.id));
+  if(stop.id==='ox-band')addJazzPreview();
+}
+// A short original ii–V–I loop, synthesized locally on demand.
+function addJazzPreview(){
+  const button=document.createElement('button');
+  $('article').append(button);
+  let audio;
+  const reset=()=>{
+    audio?.close();audio=null;
+    button.textContent=say('▶  试听爵士小样 · 网站配乐','▶  Play jazz sketch · Site soundtrack');
+  };
+  reset();
+  dialog.addEventListener('close',reset,{once:true});
+  button.onclick=()=>{
+    if(audio)return reset();
+    const ctx=audio=new AudioContext();
+    ctx.resume();
+    button.textContent=say('■  停止播放','■  Stop');
+    function note(midi,beat,duration,bass=false){
+      const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+.06+beat*.52;
+      osc.type=bass?'triangle':'sine';
+      osc.frequency.value=440*2**((midi-69)/12);
+      gain.gain.setValueAtTime(0,at);
+      gain.gain.linearRampToValueAtTime(bass?.13:.048,at+.012);
+      gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+      osc.connect(gain).connect(ctx.destination);osc.start(at);osc.stop(at+duration);
+      return osc;
+    }
+    const chords=[[53,60,64,69],[53,59,64,68],[52,59,62,67],[52,57,62,67]];
+    chords.forEach((chord,bar)=>{
+      for(const beat of [.66,2,3.66])chord.forEach((pitch,i)=>note(pitch,bar*4+beat+i*.018,.51));
+    });
+    [38,41,45,44,43,47,50,49,48,43,40,38,36,40,43,47,48].forEach((pitch,i)=>{
+      const osc=note(pitch,i,i===16?1:.47,true);
+      if(i===16)osc.onended=()=>{if(audio===ctx)reset()};
+    });
+  };
 }
 function navigate(x,z){
   const nav=islands[current].nav;

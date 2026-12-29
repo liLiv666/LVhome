@@ -41,16 +41,16 @@ export function buildIsland(index,origin){
     stops.push({id,group,y,base});
     blocks.push([x-w/2,z-d/2,x+w/2,z+d/2]);
   }
-  function sign(words,color,w,h,y,z){
+  function sign(words,color,w,h,y,z,ink='white'){
     const canvas=document.createElement('canvas');
     canvas.width=512;canvas.height=256;
     const ctx=canvas.getContext('2d');
     ctx.fillStyle=color;ctx.fillRect(0,0,512,256);
-    ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 112px Georgia';
+    ctx.fillStyle=ink;ctx.textAlign='center';ctx.font='bold 112px Georgia';
     ctx.fillText(words,256,166,475);
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
     const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
-    mesh.position.set(0,y,z);group.add(mesh);
+    mesh.position.set(0,y,z);group.add(mesh);return mesh;
   }
   const foliage=[[0x176456,0x439562,0x91ac55],[0x914437,0xc96a2a,0xe6a341],[0x286456,0x468468,0x96ad59],[0x943845,0xbf4d31,0xe2a346],[0x396179,0x509791,0x92cdb9]][index];
   function tree(x,z,s){
@@ -90,7 +90,7 @@ export function buildIsland(index,origin){
   }
   for(const side of [-1,1]){
     tree(side*4.72,-1.85,1.13);tree(side*3.2,-4.26,1.13);
-    tree(side*4.92,1.32,.85);tree(side*3.6,3.9,.68);
+    tree(side*4.92,1.32,.85);if(index===1||index===2)tree(side*4.72,2.54,.54);else tree(side*3.6,3.9,.68);
   }
   // Loose grass clumps leave clear paths between the four gardens.
   for(let j=0;j<850;j++){
@@ -233,7 +233,6 @@ export function buildIsland(index,origin){
     }
     stop('gz-window',-1.2,-2.55,3.55,5.6,2.7);
     hall(0xd4ad81,7,3);
-    sign('南武中学','#204840',1.76,.45,2.98,1.36);
     for(let j=-3;j<3;j++)arch((j+.5)*.79,.81,1.5,.38,stone);
     for(let j=-3;j<=3;j++){
       box(stone,j*.79,.66,1.52,.12,1.35,.14);
@@ -265,16 +264,32 @@ export function buildIsland(index,origin){
     for(let j=0;j<14;j++)box(0x96654a,2.45,.043,1.22+j*.16,.85,.024,.146);
     blocks.push([.95,1.32,1.95,3.24],[2.98,1.32,4.04,3.24]);
   }else if(index===1){
-    // Oxford street furniture
-    const red=0xaf2420;
-    box(red,3.31,1.08,1.61,.89,2.16,.91);
-    orb(red,3.31,2.16,1.61,.632,.226,.63);
-    for(let j=0;j<6;j++)for(let k=-1;k<2;k++){
-      box(glass,3.31+k*.226,.39+j*.242,2.081,.193,.202,.034);
-      box(glass,3.77,.39+j*.242,1.61+k*.226,.03,.202,.193);
+    // A red telephone kiosk with recessed glazing, enamel panels and a domed cap.
+    const red=0xc51f21;
+    box(0x35373c,3.31,.095,1.31,1.03,.19,1.03);
+    box(red,3.31,1.21,1.31,.935,2.11,.935);
+    for(let i=0;i<4;i++){
+      const a=i*tau/4;
+      function panel(c,x,y,z,w,h,d){
+        const m=box(c,3.31+x*cos(a)+z*sin(a),y,1.31+z*cos(a)-x*sin(a),w,h,d);
+        m.rotation.y=a;
+      }
+      for(let j=0;j<8;j++)for(let k=-1;k<2;k++)
+        panel(j===6?0x557783:0x233e4c,k*.231,.391+j*.199,.474,k?.139:.275,.166,.024);
+      for(let s of [-1,1])panel(0x9f1519,s*.423,1.17,.482,.071,2.04,.07);
+      panel(red,0,2.17,.465,1.02,.065,.12);
+      const enamel=sign('TELEPHONE','#ffedc9',.82,.2,2.012,0,'#171827');
+      enamel.position.set(3.31+.482*sin(a),2.012,1.31+.482*cos(a));enamel.rotation.y=a;
+      panel(0xeeb24d,0,2.295,.483,.16,.05,.025);
+      for(let j=-1;j<=1;j++)panel(brass,j*.064,2.344,.483,.034,.067,.025);
     }
-    box(stone,3.31,1.94,2.082,.77,.21,.04);
-    blocks.push([2.8,1.12,3.83,2.12]);
+    box(red,3.31,2.27,1.31,1,.15,1);
+    for(let j=0;j<13;j++){
+      const w=Math.sqrt(1-((j+.3)/13)**2);
+      box(red,3.31,2.346+j*.015,1.31,w,.021,w);
+    }
+    box(brass,3.637,1.07,1.817,.044,.25,.043);
+    blocks.push([2.81,.81,3.81,1.81]);
     const wheel=new T.TorusGeometry(.316,.026,7,28);
     for(let s of [-1,1]){
       shape(wheel,slate,1.86+s*.48,.35,2.44,1,1,1);
@@ -298,7 +313,6 @@ export function buildIsland(index,origin){
     box(stone,0,3.02,.05,.79,.97,.79);
     clockFace(0,3.18,.46,.27);
     shape(new T.ConeGeometry(1,1,4),slate,0,3.93,.05,.78,.96,.78).rotation.y=.785;
-    sign('HEADINGTON','#472336',1.23,.25,2.21,1.59);
     stop('ox-landmark',3.13,-2.15,4.19,2.7,2.7);
     drum(0xbd935b,0,1.2,0,1.22,2.4);
     for(let j=0;j<16;j++){
@@ -313,7 +327,64 @@ export function buildIsland(index,origin){
     drum(stone,0,2.37,0,1.45,.18);
     cupola(2.67,1.32);
     drum(stone,0,4.17,0,.22,.43);orb(slate,0,4.4,0,.25,.19,.25);
-    stop('loft-rack',-2.4,1.84,2.1,1.4,1);
+    stop('ox-band',-2.41,2.67,1.72,2.37,1.42);
+    box(0x54342d,0,.09,0,2.38,.18,1.46);
+    box(brass,0,.135,.733,2.36,.028,.025);
+    // Bass drum, toms, brass cymbals.
+    drum(0x9e3139,0,.57,-.01,.389,.49).rotation.x=Math.PI/2;
+    for(const [r,c,z] of [[.38,brass,.24],[.341,0xfaf0d7,.263],[.085,slate,.28]])
+      drum(c,0,.57,z,r,.021).rotation.x=Math.PI/2;
+    for(const side of [-1,1]){
+      drum(0x994445,side*.21,1,-.12,.194,.251);
+      drum(stone,side*.21,1.14,-.12,.194,.028);
+      drum(brass,side*.62,.794,-.38,.019,1.23);
+      orb(0xeab958,side*.62,1.41,-.38,.29,.035,.29).rotation.z=side*.13;
+      // One player on bass and one on guitar.
+      const x=side*.848;
+      for(const d of [-1,1])box(slate,x+d*.08,.427,.21,.119,.51,.16);
+      box(side<0?0x008d91:0xe9a24f,x,.85,.21,.36,.43,.27);
+      orb(0xe7aa84,x,1.25,.21,.198,.229,.196);
+      orb(0x332335,x,1.37,.19,.219,.162,.218);
+      for(const d of [-1,1])orb(slate,x+d*.079,1.257,.391,.019,.021,.018);
+      const finish=side<0?0xa52b2f:0xca7630;
+      orb(finish,x,.74,.44,.203,.225,.074);
+      orb(finish,x+side*.127,.89,.44,.152,.168,.063);
+      beam(0x512e1f,V(x,.77,.442),V(x+side*.45,side<0?1.57:1.42,.44),.042);
+      orb(stone,x,.77,.51,.073,.08,.012);
+      beam(0xf0b790,V(x+side*.184,1,.23),V(x+side*.21,1.12,.47),.06);
+      beam(0xf0b790,V(x-side*.184,1,.23),V(x-.04,.82,.53),.06);
+    }
+    stop('ox-irise',3.23,2.97,1.63,1.73,1);
+    box(0x237a75,0,.373,0,1.71,.74,.78);
+    box(stone,0,.77,0,1.8,.093,.89);
+    for(const x of [-.792,.792])drum(brass,x,.83,-.31,.03,1.65);
+    for(let i=-4;i<=4;i++){
+      const color=i%2?0xf9dfae:0x208e88;
+      box(color,i*.211,1.54,0,.213,.063,.99).rotation.x=.19;
+      box(color,i*.211,1.369,.48,.213,.181,.043);
+    }
+    sign('Irise','#176561',.92,.398,.43,.404);
+    for(let i=-3;i<=3;i++){
+      shape(new T.TorusGeometry(.091,.024,6,16),[brass,0xe85645,0x1b7479][(i+3)%3],i*.224,.863,.09,1,1,1).rotation.x=1.25;
+    }
+    stop('ox-shop',.21,4.47,1.76,1.93,.86);
+    box(0xa76b42,0,.72,0,1.91,.108,.83);
+    for(let s of [-1,1])box(0x593f2e,s*.812,.35,0,.096,.7,.74);
+    box(slate,-.25,1.22,-.16,1.09,.757,.087);
+    box(0xffeee1,-.25,1.235,-.106,.998,.602,.038);
+    box(0xf66820,-.25,1.486,-.08,.99,.085,.028);
+    for(let j=0;j<3;j++){
+      const x=-.562+j*.315,c=[0x447588,0xc65d61,0xd0a54c][j];
+      box(c,x,1.209,-.064,.138,.221,.026);
+      box(c,x,1.286,-.064,.233,.091,.026);
+      box(slate,x,1.02,-.064,.154,.025,.026);
+    }
+    box(glass,-.25,.805,.175,.78,.046,.264);
+    for(let j=0;j<2;j++){
+      box(0xc8905e,.584,.893+.236*j,0,.496,.229,.476);
+      box(stone,.584,.925+.236*j,.241,.16,.113,.016);
+    }
+    stop('loft-rack',-3.88,.887,2.1,1.4,1);
     drum(brass,0,.47,0,.05,.94);drum(slate,0,.08,0,.43,.11);
     shape(cone,0xbb526c,0,.98,0,.61,1.19,.52);
     orb(0xdd8190,0,1.42,0,.35,.46,.25);drum(brass,0,1.86,0,.1,.19);
@@ -386,12 +457,57 @@ export function buildIsland(index,origin){
     orb(copper,0,4.08,.68,.56,.51,.56);
     drum(brass,0,4.62,.68,.033,.32);
     orb(light,0,4.81,.68,.061,.061,.061);
-    stop('hku-landmark',-3.15,1.27,1.44,1.6,.55);group.scale.setScalar(.76);
+    stop('hku-landmark',-3.15,1.27,2.32,1.87,.55);group.scale.setScalar(.92);
     for(let x of [-.75,.75])drum(slate,x,.78,0,.05,1.56);
-    box(glass,0,1.45,0,2,.86,.18);sign('HKU 港大','#19786c',1.95,.82,1.55,.1);
-    stop('hku-image',3.1,1.37,1.9,1.7,1);group.scale.setScalar(.72);
-    box(brass,0,1.28,0,1.72,2.22,.16);box(slate,0,1.28,.1,1.55,2.05,.08);
-    for(const s of [-1,1])for(const r of [-1,1])orb(r>0?0x48add0:0xc590cc,s*.29,1.27+r*.3,.16,.24,.43,.06).rotation.z=-s*r*.59;
+    box(glass,0,1.45,0,2,.86,.18);sign('薄扶林','#19786c',1.95,.82,1.55,.1);
+    // A triptych leading to a butterfly suspended above a plinth.
+    stop('hku-image',3.1,1.36,2.08,2.56,1.62);
+    box(0xe9dbc6,0,.085,0,2.55,.17,1.58);
+    box(0xfff1d9,0,.978,-.722,2.55,1.89,.14);
+    box(0xf8e3cc,-1.22,.955,-.24,.125,1.87,1);
+    for(let i=-1;i<=1;i++){
+      const x=.771*i;
+      box(brass,x,1.185,-.631,.707,1.123,.064);
+      box([0x162c52,0xbd684c,0x3f7a77][i+1],x,1.185,-.582,.647,1.051,.041);
+      orb(i===0?0xffbd75:0xf3d99f,x+.09,1.38,-.54,.185,.185,.025);
+      for(let j=0;j<4;j++)
+        orb([0xee8164,0xe9b887,0x457577,0x233c53][j],x,1.07-j*.095,-.526+j*.013,.311,.138,.019).rotation.z=i*.29;
+      box(stone,x,.478,-.63,.24,.087,.031);
+      box(slate,x,1.93,-.54,.054,.063,.402);
+      orb(light,x,1.895,-.343,.075,.061,.071);
+    }
+    drum(stone,.22,.477,.295,.35,.658);
+    drum(brass,.22,.811,.295,.377,.043);
+    drum(brass,.22,1.012,.295,.012,.4);
+    for(const s of [-1,1])for(const r of [-1,1]){
+      const w=orb(r>0?0x298adb:0x9159af,.22+s*(r>0?.275:.196),1.214+r*.181,.3,r>0?.168:.135,r>0?.32:.204,.051);
+      w.rotation.z=-s*r*.73;w.rotation.y=-s*.39;
+      orb(brass,.22+s*.297,1.214+r*.222,.353,.042,.052,.02);
+    }
+    orb(slate,.22,1.22,.314,.045,.235,.035);
+    stop('hk-edelman',1.14,4.66,1.47,1.32,.74);
+    // A press camera with a citrus still life.
+    box(0x1f4954,0,.285,0,1.313,.565,.734);
+    box(brass,0,.57,0,1.348,.042,.777);
+    box(0x202935,-.183,.911,-.09,.829,.536,.405);
+    box(slate,-.187,1.195,-.082,.348,.192,.274);
+    for(const [r,z,c] of [[.249,.166,0x101925],[.221,.265,brass],[.183,.306,glass],[.098,.327,0x446e8b]])
+      drum(c,-.188,.918,z,r,.114).rotation.x=Math.PI/2;
+    orb(light,-.49,1.035,.129,.036,.033,.026);
+    for(let i=0;i<3;i++){
+      const x=.303+i*.119;
+      orb(0xf18624,x,.729+(i%2)*.192,.115,.127,.134,.137);
+      orb(0x338e45,x+.036,.873+(i%2)*.192,.115,.091,.033,.049).rotation.z=.48;
+    }
+    stop('hk-green',-1.08,4.76,1.54,1.17,.677);
+    box(0xe3c39f,0,.241,0,1.17,.479,.677);
+    box(slate,-.137,.988,0,.591,1.069,.108);
+    box(0xe5eee6,-.137,.992,.067,.506,.898,.027);
+    box(0x2a846c,-.137,1.301,.092,.47,.134,.022);
+    for(let i=0;i<3;i++)box(0x197865,-.137,.673+i*.073,.102,.346,.026,.021);
+    for(let i of [-1,1])orb(0x60a75a,-.137+i*.076,1.053,.103,.069,.141,.025).rotation.z=-i*.57;
+    drum(0xb26742,.371,.637,0,.149,.292);
+    for(let j=-2;j<=2;j++)orb(j%2?0x52a876:0x236748,.371+j*.055,.86,0,.063,.216,.058).rotation.z=-j*.37;
   }else if(index===3){
     bench(-3.85,2.93);bench(3.82,2.98);
     for(let j=0;j<24;j++){
@@ -425,7 +541,6 @@ export function buildIsland(index,origin){
       drum(0x592e26,x,h+.27,1.65,.22,.1).rotation.x=Math.PI/2;
       drum(light,x,h+.27,1.72,.14,.05).rotation.x=Math.PI/2;
     }
-    sign('PENN','#152952',1.1,.23,1.53,1.71);
     stop('philly-landmark',-2.7,1.52,2.25,2,1);
     box(stone,0,.16,0,2,.32,1);
     const red=0xd33739;
