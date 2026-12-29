@@ -1,0 +1,25 @@
+body{background:#030714}
+header a span{color:var(--gold);font-size:14px;vertical-align:top}
+main,aside{position:fixed;left:7%;top:46%;transform:translateY(-50%);text-shadow:0 2px 18px #00102e}
+main h1{font-size:clamp(72px,9vw,170px);color:#fff2d9}
+main p{font-size:16px;letter-spacing:.08em;line-height:1.8;max-width:23em;margin:10px 0 24px}
+#looks{display:flex;gap:7px;margin-bottom:24px}
+#looks button{padding:3px;display:grid;place-items:center}
+#looks svg{width:42px;height:42px}
+#launch{background:var(--gold);color:#0a1b33;padding:15px 29px;font-weight:600}
+#direct{background:none;backdrop-filter:none;border:none;text-shadow:0 1px 6px #001633}
+aside{top:auto;bottom:4%;left:50%;transform:translateX(-50%);text-align:center}
+progress{display:block;margin:12px auto;accent-color:#8bf7ff}
+@media(max-aspect-ratio:1/1){
+main{top:auto;bottom:max(4%,env(safe-area-inset-bottom));left:0;padding:0 5%;width:100%;text-align:center;transform:none}
+main h1{font-size:min(16vw,8vh)}
+main p{font-size:13px;margin:5px auto 12px}
+#looks{justify-content:center;margin-bottom:15px}
+#looks svg{width:min(11vw,5vh);height:min(11vw,5vh)}
+}
+@media(max-height:520px) and (orientation:landscape){
+main{top:56%}main h1{font-size:52px}main p{margin:5px 0;font-size:12px}
+#looks{margin-bottom:8px}#looks svg{width:32px;height:32px}
+}
+main{background:radial-gradient(ellipse at left,#04102266,transparent 78%)}
+@media(max-aspect-ratio:1/1){main{background:linear-gradient(transparent,#041022aa);text-shadow:0 1px 6px #02091d}}

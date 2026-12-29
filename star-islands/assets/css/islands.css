@@ -1,0 +1,86 @@
+*{box-sizing:border-box}
+body{margin:0;background:#070e22;color:#f6f7ff;font:14px Inter,system-ui,sans-serif;overflow:hidden;--gold:#ffdfaa;--glass:#101b35cc;--line:1px solid #badeff42}
+#space{position:fixed;width:100%;height:100%;touch-action:none;cursor:grab;animation:rise 1.2s}
+@keyframes rise{from{opacity:0}}
+header,footer,section{position:fixed;left:4vw;right:4vw;pointer-events:none}
+header,footer,nav{display:flex;gap:8px;align-items:center}
+header{top:max(22px,env(safe-area-inset-top));z-index:3}
+a,button{color:inherit;font:inherit;text-decoration:none;pointer-events:auto;cursor:pointer}
+a{margin-right:auto;font:italic 27px 'Instrument Serif',Georgia,serif}
+button,nav{border:var(--line);border-radius:30px;padding:10px 16px;background:var(--glass);backdrop-filter:blur(16px)}
+button:hover,button.active{background:var(--gold);color:#10213d}
+section{top:15%;text-shadow:0 2px 14px #081027}
+small,#guide{color:var(--gold);font-size:11px;letter-spacing:.14em}
+h1{font:400 clamp(36px,5vw,84px)/1.05 'Instrument Serif','Songti SC',serif;margin:12px 0}
+#place{opacity:.85}
+footer{bottom:max(24px,env(safe-area-inset-bottom));justify-content:center}
+#guide{position:absolute;bottom:100%;text-align:center;text-shadow:0 1px 4px black}
+nav{padding:4px;gap:0}
+nav button{border:none;background:none;backdrop-filter:none}
+#next{padding:14px 22px;color:#172441;background:var(--gold)}
+#pins button{position:fixed;transform:translate(-50%,-100%);padding:6px 12px;font-size:12px;white-space:nowrap;box-shadow:0 4px 20px #02071766}
+#pins button:after{content:"";position:absolute;top:100%;left:50%;width:1px;height:19px;background:#ffe5b7}
+#pins button:before{content:"";position:absolute;top:calc(100% + 17px);left:calc(50% - 3px);width:7px;height:7px;border-radius:100%;background:#fff4be;box-shadow:0 0 12px 4px #ffb563}
+dialog{background:#101b35ed;color:inherit;backdrop-filter:blur(24px);width:min(460px,94%);margin:auto 3vw auto auto;border:var(--line);border-radius:24px;padding:28px;line-height:1.8;max-height:84dvh}
+dialog[open]{animation:rise .35s}
+dialog::backdrop{background:#04091842}
+#close{position:sticky;top:0;float:right;font-size:24px;padding:0 12px}
+h2{font:32px 'Instrument Serif','Songti SC',serif}
+h3,article a,strong{color:var(--gold)}
+article button{margin:4px;padding:8px}
+article svg{display:block;width:55px;height:62px}
+@media(max-width:760px){
+body{font-size:12px}
+button,nav button{padding:9px 10px}
+section{top:11%}
+h1{margin:6px 0}
+footer{flex-direction:column-reverse;bottom:max(14px,env(safe-area-inset-bottom))}
+#next{padding:10px 20px}
+#guide{letter-spacing:0}
+#pins button{font-size:10px;padding:5px 7px}
+dialog{margin:auto auto 2vh;max-height:62dvh}
+}
+@media(max-height:530px){section{top:20%}footer{flex-direction:row;bottom:6px}#guide{display:none}h1{font-size:24px}}
+
+/* Atlas */
+body{background:radial-gradient(ellipse at 68% 38%,#1b2037,transparent 56%),#060710}
+header a{font:800 23px Inter,system-ui;letter-spacing:-1px}
+header button{font-size:12px;padding:8px 15px;background:#080c1880}
+section{top:auto;bottom:17%;color:#fff4e1}
+h1{font-style:italic;font-size:clamp(48px,6.8vw,118px);letter-spacing:-.035em;margin:5px 0}
+footer{justify-content:space-between}
+nav,nav button,nav button.active,nav button:hover{background:none;backdrop-filter:none;border-radius:0}
+nav{border:0;width:min(65vw,830px);gap:14px;padding:0}
+nav button{flex:1;border-top:2px solid #ffffff38;text-align:left;color:#c5cad6;padding:10px 0 0;font-size:12px}
+nav button.active,nav button:hover{color:var(--gold);border-color:currentColor}
+nav span{display:block;font-size:10px;margin-bottom:4px}
+#guide{right:0;bottom:115%;letter-spacing:.04em;color:#c8d3de}
+#pins button{width:18px;height:18px;padding:0;border:1px solid #ffebaeaa;border-radius:50%;background:#ffda7130;transform:translate(-50%,-50%);box-shadow:0 0 14px #ffcf7066}
+#pins button:after{display:none}
+#pins button:before{top:5px;left:5px;width:6px;height:6px}
+#pins button.seen{opacity:.45}
+#pins button:hover{transform:translate(-50%,-50%) scale(1.35)}
+#next{font-size:12px}
+@media(max-width:760px){
+section{bottom:19%}h1{font-size:46px}
+footer{align-items:flex-end;gap:16px}
+nav{width:100%;gap:6px}
+nav button{font-size:10px}
+nav span{font-size:9px}
+#guide{bottom:55%;left:0;right:auto;font-size:10px;max-width:55%;text-align:left}
+header button{padding:8px 11px}
+#pins button{width:24px;height:24px}
+#pins button:before{top:8px;left:8px}
+}
+@media(max-height:530px){
+section{bottom:21%}h1{font-size:30px}
+nav{width:68%}footer{align-items:center}
+}
+#tools,#notice{position:fixed;top:max(80px,calc(env(safe-area-inset-top) + 54px));left:4vw;display:flex;gap:8px;font-size:12px}
+#mission{color:#99f6ff}
+#mission:hover{background:#18395a}
+#notice{top:20%;left:50%;transform:translateX(-50%);padding:10px 18px;background:#082031e8;border:1px solid #90ebff66;color:#ccfcff;border-radius:26px;text-align:center;pointer-events:none}
+#notice[hidden]{display:none}
+@media(max-width:760px){#tools{top:70px;font-size:11px}#notice{width:80%}}
+@media(max-height:530px){#tools{top:57px}}
+#tools[hidden]{display:none}
