@@ -10,7 +10,7 @@ import {Walker,GUEST_LOOKS,SKINS,lookSvg} from './avatar.js';
 import {getLang,t,toggleLang} from './i18n.js';
 import {CAREER,LOFT,PANELS} from './content.js?v=orbit3';
 import {buildIsland} from './archipelago.js?v=policy2';
-import {buildResearchIsland} from './research-island.js?v=1';
+import {buildResearchIsland} from './research-island.js?v=2';
 
 const $=s=>document.querySelector(s), V=(...a)=>new T.Vector3(...a);
 const canvas=$('#space'), dialog=$('dialog'), params=new URLSearchParams(location.search);
@@ -133,11 +133,12 @@ function resize(){
 }
 window.addEventListener('resize',resize);resize();
 function job(id){return CAREER[Number(id.slice(3))]}
-const labTitle=id=>({'lab-archive':say('研究档案','Research archive'),'lab-laopu':say('老铺黄金','Laopu Gold'),'lab-method':say('研究方法','Research process')})[id];
+const labTitle=id=>({'lab-archive':say('研究档案','Research archive'),'lab-laopu':say('老铺黄金','Laopu Gold'),'lab-hydrogen':say('海风制氢','Offshore wind-to-hydrogen'),'lab-method':say('研究方法','Research process')})[id];
 function title(id){if(id.startsWith('lab-'))return labTitle(id);if(id==='loft-rack')return 'Livy’s Atelier';return t(id.startsWith('job')?job(id).org:id==='tram'?{zh:'叮叮车里的两种视角',en:'Two views from the tram'}:(PANELS[id]||LOFT[id]).title)}
 function list(items){return '<ul>'+items.map(item=>'<li>'+item+'</li>').join('')+'</ul>'}
 function details(id){
   if(id.startsWith('lab-')){
+    if(id==='lab-hydrogen')return '<p>'+say('从海上风电成本与制氢经济性出发，推导行业空间和产业链公司投资逻辑。','Underwrite offshore wind costs, hydrogen economics and conditional market sizing, then connect the value chain to listed companies.')+'</p><a class="research-link" href="offshore-hydrogen.html">'+say('打开海风制氢互动研究 ↗','Open offshore hydrogen research ↗')+'</a>';
     if(id==='lab-laopu')return '<p>'+say('从商场拓展空间到单店回报、集团盈利与估值，检验投资判断。','Trace retail whitespace, incremental store economics, earnings and valuation in an interactive study.')+'</p><a class="research-link" href="laopu-research.html">'+say('打开老铺黄金互动研究 ↗','Open Laopu Gold research ↗')+'</a>';
     if(id==='lab-method')return '<p>'+say('寻找可验证的问题，拆解驱动因素，反推市场预期，持续追踪反证。','Find a testable question, underwrite the drivers, reverse the market price and update conviction as evidence evolves.')+'</p><a class="research-link" href="research.html#library">'+say('浏览研究档案 ↗','Browse the research archive ↗')+'</a>';
     return '<p>'+say('真实企业的公开资料研究档案：从想法到可以检验的投资判断。后续研究会陆续收入。','A growing archive of research on real businesses, from initial questions to testable investment theses.')+'</p><a class="research-link" href="research.html">'+say('进入研究档案 ↗','Enter the research archive ↗')+'</a>';
@@ -189,7 +190,7 @@ function renderUI(){
   $('#closet').textContent=say('换装','Outfit');
   $('#cv').textContent=say('简历','Résumé');
   $('#lang').textContent=say('EN','中文');
-  $('#guide').textContent=flight?say('沿光轨飞行中','In flight'):say('点地面驾驶 · 拖动环视 · 点金光读故事','Tap to fly · Drag to orbit · Gold lights tell stories');
+  $('#guide').textContent=flight?say('沿光轨飞行中','In flight'):current===labIndex?say('点地面驾驶 · 拖动环视 · 点蓝光看研究','Tap to fly · Drag to orbit · Blue lights open research'):say('点地面驾驶 · 拖动环视 · 点金光读故事','Tap to fly · Drag to orbit · Gold lights tell stories');
   $('#next').textContent=current===labIndex?say('返回广州','Guangzhou'):say('飞往'+atlas[current+1][1],atlas[current+1][0]);
   $('#next').textContent+='  ↗';
   $('nav').replaceChildren();
