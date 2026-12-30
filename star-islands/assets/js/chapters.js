@@ -32,7 +32,7 @@ export function chapters(){
       next:tr('理解了市场和制度之后，怎样把这些认知转化成投资判断？','How can an understanding of markets and institutions inform an investment thesis?')
     },
     {
-      name:tr('投资判断','Investment Thesis'),object:'Investment Lab',
+      name:tr('投资判断','Investment Thesis'),object:tr('投资判断模拟器','Thesis simulator'),
       story:tr('在金融街证券跟踪投资组合、在广发证券研究行业，也做过自己的商业分析后，我又想起广州那些小店。我希望成为投资人，去分辨一家刚被看见的公司，能不能把顾客的喜欢变成长久的价值。','After tracking a portfolio at Financial Street Securities, doing industry research at GF Securities and developing my own analyses, I keep returning to those shops in Guangzhou. I want to be an investor who can recognise when early customer enthusiasm might become lasting value.'),
       question:tr('一家有潜力的公司，需要兑现哪些承诺才值得投资？','What would have to come true for a promising company to be worth investing in?'),
       insight:tr('我会写下判断成立的条件，也写下什么证据会让我改变想法。','I want to name the conditions behind a thesis and the evidence that would change my mind.'),
