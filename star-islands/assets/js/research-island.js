@@ -52,6 +52,15 @@ export function buildResearchIsland(origin){
   box(methods,base,0,.63,0,1.75,1.23,1.48);box(methods,silver,0,1.32,0,1.9,.13,1.63);box(methods,steel,0,.64,.756,1.55,1.07,.035);
   for(let j=0;j<5;j++){const h=.19+j*.12;box(methods,j%2?ice:silver,-.58+j*.29,.18+h/2,.80,.14,h,.05)}
   sign(methods,'METHOD',1.68,.35,1.64,.82);
+  // Second research project: wind-to-hydrogen, with marine-blue accents.
+  const hydro=stop('lab-hydrogen',2.76,2.74,2.20,1.82,1.52);
+  box(hydro,base,0,.15,0,1.77,.30,1.45);box(hydro,steel,0,.32,0,1.66,.07,1.32);
+  const teal=0x8ed9df;
+  for(const [x,z,h] of [[-.48,-.17,1.6],[.44,.07,1.25]]){
+    drum(hydro,silver,x,.37+h/2,z,.048,h);orb(hydro,teal,x,.37+h,z+.055,.087);
+    for(let k=0;k<3;k++){const a=k*tau/3+.25;beam(hydro,silver,V(x,.37+h,z+.08),V(x+Math.cos(a)*(.47*h/1.6),.37+h+Math.sin(a)*(.47*h/1.6),z+.08),.033)}
+  }
+  box(hydro,base,0,.52,.67,1.55,.36,.09);sign(hydro,'WIND / H₂',1.53,.35,.54,.73,teal);
   const nav=new NavGrid({x0:-6,z0:-6,x1:6,z1:6},blocks);
   for(let r=0;r<nav.rows;r++)for(let c=0;c<nav.cols;c++)if(Math.hypot(...nav.center(c,r))>5.28)nav.blocked[r*nav.cols+c]=1;
   return {root,nav,stops};
