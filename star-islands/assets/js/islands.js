@@ -1,7 +1,8 @@
+import {atelier} from './atelier.js';
 import {daylight} from './daylight.js';
 import {addPreview} from './preview.js';
 import {createSurface} from './resolution.js';
-import {journey} from './journey.js?v=verdict1';
+import {journey} from './journey.js?v=atelier1';
 import {station} from './stations.js?v=policy2';
 import * as T from 'three';
 import {shuttle} from './shuttle.js';
@@ -128,7 +129,7 @@ function resize(){
 }
 window.addEventListener('resize',resize);resize();
 function job(id){return CAREER[Number(id.slice(3))]}
-function title(id){return t(id.startsWith('job')?job(id).org:id==='tram'?{zh:'叮叮车里的两种视角',en:'Two views from the tram'}:(PANELS[id]||LOFT[id]).title)}
+function title(id){if(id==='loft-rack')return 'Livy’s Atelier';return t(id.startsWith('job')?job(id).org:id==='tram'?{zh:'叮叮车里的两种视角',en:'Two views from the tram'}:(PANELS[id]||LOFT[id]).title)}
 function list(items){return '<ul>'+items.map(item=>'<li>'+item+'</li>').join('')+'</ul>'}
 function details(id){
   if(id==='tram')return '<p>'+t(PANELS['hku-table'].body[0].quote)+'</p><p>'+say('在香港，我一边研究经济与市场，一边从艺术史里学习如何看待图像。','In Hong Kong I studied economics and marketing alongside art history, learning how to read images.')+'</p>';
@@ -136,7 +137,7 @@ function details(id){
     const entry=job(id);
     return '<strong>'+t(entry.role)+'</strong><p>'+entry.period+' · '+t(entry.place)+'</p><p>'+t(entry.story)+'</p>'+list(t(entry.bullets));
   }
-  if(LOFT[id])return Object.values(LOFT).map(item=>'<p>'+t(item.text)+'</p>').join('');
+
   return PANELS[id==='tram'?'hku-table':id].body.map(block=>{
     const [type,value]=Object.entries(block)[0],text=t(value);
     if(type==='list')return list(text);
@@ -185,6 +186,7 @@ function renderUI(){
   $('#pins').replaceChildren();
   for(const s of islands[current].stops){
     const b=s.button=document.createElement('button');
+    if(s.id==='loft-rack')b.className='dressPin';
     b.title=title(s.id);b.setAttribute('aria-label',b.title);
     b.onclick=()=>discover(s);$('#pins').append(b);
   }
@@ -207,6 +209,7 @@ function discover(stop){
   stop.start=time;visited.add(stop.id);save('visited',[...visited].join(','));progress();
   const p=stop.group.position;
   navigate(p.x,stop.base?-.44:p.z+.8);
+  if(stop.id==='loft-rack'){keys.clear();return atelier()}
   const period={'ox-irise':'2019–2020','ox-shop':'2020–2023','hk-green':'2022','hk-edelman':'2022'}[stop.id]||atlas[current][2];
   open('<small>'+atlas[current][0]+'   /   '+period+'</small><h2>'+title(stop.id)+'</h2>'+details(stop.id));
   if(stop.id==='ox-band')addPreview($('article'),dialog,say);
@@ -250,7 +253,7 @@ canvas.onpointerup=e=>{
 };
 canvas.onwheel=e=>{zoom=T.MathUtils.clamp(zoom+e.deltaY*.00065,.65,1.38)};
 window.onkeydown=e=>{
-  if(dialog.open)return;
+  if(document.querySelector('dialog[open]'))return;
   if(route.open()){if(e.key==='Escape')route.close();return}
   keys.add(e.key.toLowerCase());
 };

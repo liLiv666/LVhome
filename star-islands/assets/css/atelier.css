@@ -1,0 +1,46 @@
+#pins .dressPin{outline:2px solid #ffb6c7;outline-offset:4px}
+#pins .dressPin:after{display:block;content:'Atelier';top:auto;bottom:calc(100% + 8px);width:auto;height:auto;transform:translateX(-50%);padding:3px 9px;color:#ffe0dc;background:#20172cde;border-radius:16px;font:italic 17px 'Instrument Serif',serif}
+#atelier,#detailView{width:100vw;height:100dvh;max-height:none;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:#f6f2eb;color:#312826;overscroll-behavior:contain;line-height:1.45}
+#atelier button{color:inherit;background:none;border:0;border-radius:0;backdrop-filter:none;padding:10px;font-size:13px}
+#atelier button:hover{color:#bb665b}
+#atelier .bar,#detailView .tools{display:flex;align-items:center;position:sticky;top:0;z-index:2;padding:8px 5vw;background:#f6f2ebfa;border-bottom:1px solid #34261c30}
+#atelier .bar button:first-child,#detailView .tools button:first-child{margin-right:auto}
+#atelier .wall{padding:0 6vw 6vw}
+#atelier h1,#atelier h2{font:normal clamp(56px,9vw,148px)/1 'Instrument Serif',Georgia,serif;margin:4vw 0 14px;color:inherit}
+#atelier h2{font-size:clamp(31px,4.6vw,80px);border-top:1px solid #997d7166;padding-top:24px;margin:5vw 0 24px;scroll-margin-top:70px}
+#atelier em{font:13px Inter,system-ui;vertical-align:top;color:#aa645b}
+#atelier p{max-width:580px;font-size:15px;line-height:1.7;margin:0 0 22px}
+#atelier .piece{display:block;padding:0;text-align:left;min-width:0;cursor:zoom-in;align-self:start}
+#atelier .piece img{display:block;width:100%;box-shadow:0 8px 20px #31170312}
+#atelier .piece span{display:block;margin:12px 0 16px}
+#atelier .piece i{float:right}
+#atelier .studies,#atelier .collection,#atelier .covers{display:grid;gap:1.5vw;grid-template-columns:repeat(4,1fr)}
+#atelier .studies{grid-template-columns:repeat(6,1fr)}
+#atelier .studies button:first-child{grid-column:span 4;grid-row:span 2}
+#atelier .studies button:nth-child(2),#atelier .studies button:nth-child(3){grid-column:span 2}
+#atelier .studies button:nth-child(4){grid-column:span 4;align-self:center}
+#atelier .studies button:last-child{grid-column:span 2}
+#atelier .dark{background:#171619;color:#f9ebdc;padding-top:1px}
+#atelier .covers{grid-template-columns:1fr 1fr}
+#atelier .strip{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin-bottom:24px}
+#atelier .strip button{flex:0 0 clamp(27vw,360px,68vw);scroll-snap-align:start}
+#atelier .arrows{text-align:right}
+#atelier .arrows button,#detailView button{font-size:17px;min-width:42px}
+#detailView[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#141315;color:#fff4ea}
+#detailView .tools{background:#141315}
+#detailView .pan{display:flex;overflow:auto;overscroll-behavior:contain}
+#detailView img{flex:none;margin:auto;max-height:100%;max-width:100%;cursor:zoom-in}
+#detailView img.large{max-height:none;max-width:none;width:max(160vw,1086px);cursor:grab}
+#detailView .caption{text-align:center;padding:14px 12px max(14px,env(safe-area-inset-bottom))}
+@media(max-width:760px){
+ #atelier .bar{padding:6px 2px}
+ #atelier .bar button{font-size:11px;padding:12px 5px}
+ #atelier .wall{padding:1px 5vw 36px}
+ #atelier h1{margin-top:30px}
+ #atelier h2{margin-top:32px}
+ #atelier .studies,#atelier .collection,#atelier .covers{grid-template-columns:1fr 1fr;gap:12px}
+ #atelier .studies button:nth-child(n){grid-column:span 1;grid-row:auto}
+ #atelier .studies button:first-child{grid-column:span 2}
+ #atelier .piece span{font-size:11px}
+ #atelier .covers{display:block}
+}

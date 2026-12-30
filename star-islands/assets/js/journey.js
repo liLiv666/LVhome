@@ -1,3 +1,4 @@
+import {atelier} from './atelier.js';
 import {tr as t,chapters,ending} from './chapters.js?v=policy2';
 import {defaults,brands,simulate} from './models.js?v=policy2';
 
@@ -139,6 +140,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
     if(view==='book')html=book();
     if(view==='story'){
       html+='<h2>'+label(i)+'</h2><p>'+c.story+'</p><blockquote>'+c.question+'</blockquote>';
+      if(i===1)html+=button('atelier','Livy’s Atelier ↗');
       if(i===4&&unlocked())html+=disclaimer()+report(committed());
       else if(i<4)html+=recap(i);
       if(i===4&&!unlocked()){
@@ -205,6 +207,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
     const {act,key,value}=b.dataset;
     if(key)return change(key,+value);
     const i=index(),n=Number(act.at(-1));
+    if(act==='atelier'&&i===1)return atelier();
     if(act==='close')return close();
     if(act==='back'){
       if(view==='book')return show(previous);
