@@ -1,5 +1,5 @@
 import {atelier} from './atelier.js';
-import {tr as t,chapters,ending} from './chapters.js?v=policy2';
+import {tr as t,chapters,ending} from './chapters.js?v=research2';
 import {defaults,brands,simulate} from './models.js?v=policy2';
 
 import {fieldwork,takeaway,analysis,evidence,conclusion,verdict} from './research.js?v=verdict1';
@@ -161,7 +161,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
         '<h2>'+brands[activeBrand()].name+' · '+(j===4?'Investment Thesis':chapter.name)+'</h2>'+disclaimer()+
         (j===4?verdict(saved)+breakdown(saved):'<p>'+takeaway(j,saved)+'</p><h4>'+assumptions(j,card)+'</h4>'+results(j,card))+
         '<blockquote>'+(j===4?t('再看一眼广州的第一家店，你还会留意什么？','What would you look for in that first shop in Guangzhou now?'):chapter.next)+'</blockquote>';
-      if(j===4)html+=button('home',t('沿星轨回到广州','Trace the orbit home'),'primary');
+      if(j===4)html+=button('lab',t('走进真实研究岛 06','Visit Investment Lab 06')+' ↗','primary')+button('home',t('沿星轨回到广州','Trace the orbit home'));
       else html+=button('continue'+(j+1),t('飞往','Fly to ')+label(j+1)+' ↗','primary');
       if(view==='saved')html+=button('redo'+j,t('重新探索','Revisit'));
     }
@@ -239,6 +239,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
       if(!state.cards[n])return go(n);
       record=n;show('saved');
     }
+    if(act==='lab'){close();state.guided=false;persist();travel(5,false)}
     if(act==='home'){
       close();state.guided=false;persist();
       if(i===0)show('end');
