@@ -69,3 +69,13 @@
 #journal .entry{overflow-wrap:anywhere}
 #journal h3{line-height:1.25}
 #ticker:not([hidden]){max-width:96vw;gap:clamp(6px,2.6vw,20px)}
+#journal .verdict{--accent:#94f6dc;background:linear-gradient(125deg,#20555c66,#0a172a);padding:14px;border:1px solid #93ecdd69;border-radius:15px;margin:10px 0}
+#journal .verdict.caution{--accent:#ffbe9b;background:linear-gradient(125deg,#73403066,#0a172a);border-color:#ffbb8a73}
+#journal .verdict small{color:#d3dfed;font-size:12px;letter-spacing:0}
+#journal .outcome,#journal .range{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 10px;font-variant-numeric:tabular-nums}
+#journal .outcome{font-size:18px;line-height:1.25;color:var(--accent);margin:6px 0}
+#journal .outcome b{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em}
+#journal .choice{color:var(--gold);font-weight:600;font-size:17px}
+#journal .verdict p,#journal .range{font-size:13px}
+#journal .range{border-top:1px solid #ffffff30;padding-top:8px}
+#journal .breakdown>summary{font-size:14px;font-weight:600}

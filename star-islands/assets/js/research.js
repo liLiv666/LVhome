@@ -65,18 +65,29 @@ export function analysis(inputs){
     '<p><strong>'+t('下行风险','Downside risk')+'</strong><br>'+
     t('如果销量折损 '+bear.loss+'%，新市场全年净利会变为 '+n(bear.expansionProfit)+'。'+(inputs[2].strategy?'配送和数据合规成本将压缩利润。':'需求放缓时租金仍需照付。'),'At a '+bear.loss+'% volume loss, annual new-market profit is '+n(bear.expansionProfit)+'. '+(inputs[2].strategy?'Delivery and data compliance squeeze margins.':'Rent remains due when demand slows.'))+'</p>';
 }
+export function verdict(inputs){
+  const [,,,pilot,lab]=dossier(inputs),[bear,base,bull]=lab.cases;
+  const stance=inputs[4].stance, r=base.upside;
+  const decision=[t('继续观察','Watch'),t('深入研究','Research further'),t('暂时搁置','Pass for now')][stance];
+  const headline=r===null?t('暂无法估值','No P/E valuation'):Math.abs(r)<.05?t('接近持平','Near break-even'):r>0?t('有上涨空间','Potential upside'):t('存在亏损风险','Potential loss');
+  const reason=r===null?t('第三年预计净利润不为正，无法用市盈率估算回报。','Projected earnings are not positive, so P/E cannot estimate a return.'):
+    t('买入估值 '+n(lab.entry)+' → 第三年估值 '+n(base.value),'Entry '+n(lab.entry)+' → Year 3 value '+n(base.value));
+  const pilotNote=pilot.profit<=0?t('试点尚未盈利，扩张仍受限。','The pilot has yet to turn a profit, limiting expansion.'):t('试点已盈利，下一步要验证复购能否持续。','The pilot is profitable. Check whether repeat purchases hold up.');
+  const show=c=>c.upside===null?t('无法估值','N/A'):pct(c.upside);
+  return '<div class="verdict '+(r===null||r<0?'caution':'')+'"><small>'+t('基准情景 · 三年累计潜在回报','Base case · 3-year total potential return')+'</small>'+
+    '<div class="outcome"><strong>'+headline+'</strong><b>'+(r===null?'—':show(base))+'</b></div>'+
+    (decision?'<div class="choice">'+t('你的判断 · ','Your view · ')+decision+'</div>':'')+
+    '<p>'+reason+'<br>'+pilotNote+'</p><div class="range"><span>'+t('悲观 ','Bear ')+show(bear)+'</span><span>'+t('乐观 ','Bull ')+show(bull)+'</span></div></div>';
+}
 export function conclusion(inputs){
-  const [a,b,c,d,l]=dossier(inputs),base=l.cases[1];
+  const [a,,,d,l]=dossier(inputs),base=l.cases[1];
   const stance=inputs[4].stance;
   if(stance<0)return '';
-  const decision=[t('观察','Watch'),t('深入研究','Research further'),t('暂时搁置','Pass for now')][stance];
   const hurdle=d.price+inputs[3].rebate-d.unitCost;
   const threshold=hurdle>0?n(d.fixed/hurdle):null;
-  const fail=threshold===null||d.units<=d.fixed/hurdle;
-  const reason=fail?t('试点还未超过盈亏平衡点。','The pilot has yet to break even.'):t('试点有利润，仍要确认新客能否留下。','The pilot earns a profit. Customer retention still needs testing.');
   const evidence=threshold===null?t('当前售价连单位成本都无法覆盖，必须先修复毛利。','The price fails to cover variable cost. Unit economics need repair.'):
     t('试点每月需售出超过 '+threshold+' 件才能盈利。','Pilot sales must exceed '+threshold+' units a month to be profitable.');
-  return '<h3>'+decision+' · '+brands[inputs[0].brand].name+'</h3><p>'+reason+' '+(base.upside===null?t('基准情景亏损，无法用市盈率估值。','Base earnings are negative, so P/E is not meaningful.'):t('基准情景三年潜在回报为 '+pct(base.upside)+'。','Potential three-year base return is '+pct(base.upside)+'.'))+'</p><b>'+t('什么会改变我的判断？','What would change my view?')+'</b><p>'+evidence+' '+
+  return '<b>'+t('什么会改变我的判断？','What would change my view?')+'</b><p>'+evidence+' '+
     (stance===1?t('若连续两个季度复购率低于 '+a.repeat+'%，或实际净利率低于 '+base.margin+'%，我会下调增长或利润假设。','Two quarters below '+a.repeat+'% repeat buying or margins below '+base.margin+'% would make me cut growth or margin forecasts.'):
     t('若连续两个季度复购率高于 '+a.repeat+'%，试点盈利且存量净利率达到 '+base.margin+'%，我会重新评估。','I would reassess after two quarters above '+a.repeat+'% repeat buying, with a profitable pilot and core margins of at least '+base.margin+'%.'))+'</p>';
 }

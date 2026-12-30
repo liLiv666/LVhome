@@ -17,7 +17,7 @@ const input=async key=>{
  if(touch)await p.touchscreen.tap(x+width*.72,y+height/2);else await p.mouse.click(x+width*.72,y+height/2);
 };
 try{
-await p.goto(base+'islands.html?island=4&v=policy2');
+await p.goto(base+'islands.html?island=4&v=verdict1');
 await tap('#beacon');await p.waitForSelector('[data-act=missing]');console.log('locked');
 const [cv]=await Promise.all([p.waitForEvent('popup'),tap('#cv')]);
 await cv.waitForSelector('a[href^="mailto"]');
@@ -54,6 +54,10 @@ for(let i=0;i<5;i++){
 assert.match(await p.locator('#journal').innerText(),/Nami · Investment Thesis/);
 assert.equal(await p.locator('.dossier p').count(),4);
 assert.equal(await p.locator('.scenarios i').count(),3);
+assert(await p.locator('.verdict .choice').isVisible());
+assert(!await p.locator('.scenarios').isVisible());
+await tap('.breakdown>summary');assert(await p.locator('.scenarios').isVisible());
+await tap('.breakdown>summary');
 await act('home');await p.waitForSelector('[data-act=notes]');await shot('end');
 assert.match(await p.locator('#journal').innerText(),/what is worth investing in|什么值得投资/);
 await act('notes');await act('entry4');await act('back');await act('reset');await act('erase');

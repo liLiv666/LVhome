@@ -1,7 +1,7 @@
 import {tr as t,chapters,ending} from './chapters.js?v=policy2';
 import {defaults,brands,simulate} from './models.js?v=policy2';
 
-import {fieldwork,takeaway,analysis,evidence,conclusion} from './research.js?v=policy2';
+import {fieldwork,takeaway,analysis,evidence,conclusion,verdict} from './research.js?v=verdict1';
 const $=s=>document.querySelector(s);
 const fresh=()=>({cards:Array(5).fill(null),inputs:defaults.map(a=>({...a})),changed:[],guided:false});
 const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
@@ -108,7 +108,11 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
   }
   function results(i,a){
     const inputs=trial(i,a);
-    return i===4?analysis(inputs):fieldwork(i,inputs);
+    return i===4?verdict(inputs):fieldwork(i,inputs);
+  }
+  function analysisBody(inputs){return analysis(inputs)+conclusion(inputs)+report(inputs)+'<h4>'+assumptions(4,inputs[4])+'</h4>'}
+  function breakdown(inputs){
+    return '<details class="breakdown"><summary>'+t('展开投资分析 · 估值、风险与依据','Investment analysis · Valuation, risks and evidence')+'</summary><div id="analysisBody">'+analysisBody(inputs)+'</div></details>';
   }
   function report(inputs){
     return '<h3>'+t('研究档案','Research file')+'</h3>'+
@@ -144,7 +148,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
     if(view==='experiment'){
       html+='<h2>'+c.object+'</h2>'+disclaimer()+'<h4 id="brand"></h4>'+controls(i,a)+'<div id="results" aria-live="polite"></div>';
       if(i===3)html+='<p>'+t('费城设置会保留，返回后可继续模拟。','Your policy settings will be here when you return.')+'</p>'+button('redo1',t('回牛津调整定价','Revisit Oxford pricing'))+button('redo2',t('回香港调整策略','Revisit Hong Kong strategy'));
-      if(i===4)html+=report(committed())+t('你的判断','Your view')+select(a,'stance',[t('观察','Watch'),t('深入研究','Research'),t('搁置','Pass')])+'<div id="thesis"></div>';
+      if(i===4)html+=t('你的判断','Your view')+select(a,'stance',[t('观察','Watch'),t('深入研究','Research'),t('搁置','Pass')])+breakdown(trial(i,a));
       if(i<4&&state.cards.slice(i+1).some(Boolean))html+='<p>'+t('保存后，后续卡片按新条件重算，最终判断需重新确认。','Saving recalculates later cards. You will need to confirm your thesis again.')+'</p>';
       html+='<div id="hint"></div>'+button('finish',t('写入手账','Save field note')+'  ↗','primary');
     }
@@ -153,8 +157,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
       const saved=committed();
       html=heading('0'+(j+1)+' / 05 · '+label(j))+'<small>✦ '+t('已收入手账','Saved in notebook')+'</small>'+
         '<h2>'+brands[activeBrand()].name+' · '+(j===4?'Investment Thesis':chapter.name)+'</h2>'+disclaimer()+
-        (j===4?conclusion(saved)+report(saved):'<p>'+takeaway(j,saved)+'</p>')+
-        '<h4>'+assumptions(j,card)+'</h4>'+results(j,card)+
+        (j===4?verdict(saved)+breakdown(saved):'<p>'+takeaway(j,saved)+'</p><h4>'+assumptions(j,card)+'</h4>'+results(j,card))+
         '<blockquote>'+(j===4?t('再看一眼广州的第一家店，你还会留意什么？','What would you look for in that first shop in Guangzhou now?'):chapter.next)+'</blockquote>';
       if(j===4)html+=button('home',t('沿星轨回到广州','Trace the orbit home'),'primary');
       else html+=button('continue'+(j+1),t('飞往','Fly to ')+label(j+1)+' ↗','primary');
@@ -169,7 +172,10 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
     ticker(i,a);
     $('#brand').textContent=brandAt(i).name+'  /  '+chapters()[i].question;
     $('#results').innerHTML=results(i,a);
-    if(i===4)$('#thesis').innerHTML=conclusion(trial(i,a));
+    if(i===4){
+      const inputs=trial(i,a);
+      $('#analysisBody').innerHTML=analysisBody(inputs);
+    }
     pane.querySelector('[data-act=finish]').disabled=!ready;
     $('#hint').textContent=ready?'':i===4?t('调整假设，再选择你的判断。','Adjust an assumption and choose your view.'):i===0?t('把时间轴滑到未来。','Move the timeline forward.'):i===3?t('试试补贴、环保费、扩产或减税。','Try a rebate, fee, capacity grant or tax relief.'):t('试着改变一个条件。','Try changing one condition.');
     sync();

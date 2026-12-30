@@ -1,7 +1,7 @@
 import {daylight} from './daylight.js';
 import {addPreview} from './preview.js';
 import {createSurface} from './resolution.js';
-import {journey} from './journey.js?v=policy2';
+import {journey} from './journey.js?v=verdict1';
 import {station} from './stations.js?v=policy2';
 import * as T from 'three';
 import {shuttle} from './shuttle.js';
