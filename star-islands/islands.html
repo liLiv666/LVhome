@@ -8,16 +8,17 @@
 <link rel="stylesheet" href="assets/css/islands.css?v=policy2">
 <link rel="stylesheet" href="assets/css/journey.css?v=verdict1">
 <link rel="stylesheet" href="assets/css/atelier.css">
+<style>#lab-entry{display:inline-block;font:600 14px Inter,system-ui,sans-serif;margin-top:12px;padding:10px 18px;border:1px solid #a5d7ed;border-radius:999px;background:#152c46;color:#d2eef8;pointer-events:auto;text-decoration:none}#lab-entry[hidden],#book[hidden],#mission[hidden]{display:none}#lab-entry:hover{background:#a5d7ed;color:#10243a}body.lab-island section small,body.lab-island #guide,body.lab-island section{color:#d9e9f7}body.lab-island #next{background:#a5d7ed}body.lab-island #pins button{background:#a6dcff36;border-color:#b7e6ff;box-shadow:0 4px 20px #7dd3fc66}body.lab-island #pins button:before{background:#def4ff;box-shadow:0 0 12px 4px #87cafe}article a.research-link{font:600 14px Inter,system-ui,sans-serif;color:#a5d7ed;text-decoration:underline}@media(max-width:760px){#lab-entry{font-size:12px;padding:8px 14px;margin-top:8px}footer nav button{min-width:0}footer nav span{white-space:nowrap}}</style>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 </head>
 <body>
 <canvas id="space"></canvas>
 <header><a href="./">← Livy</a><button id="book"></button><button id="closet"></button><a class="recruit" href="resume.html" target="_blank" rel="noopener" id="cv">Résumé</a><button id="lang"></button></header>
 <div id="tools"><button id="mission"></button><button id="near"></button><button id="lite"></button></div><div id="notice" hidden role="status"></div>
-<section><small id="date"></small><h1></h1><div id="place"></div></section>
+<section><small id="date"></small><h1></h1><div id="place"></div><a id="lab-entry" href="research.html" hidden>Open research archive ↗</a></section>
 <div id="pins"></div><button id="beacon"></button>
 <div id="ticker" hidden></div><aside id="journal" hidden></aside>
 <footer><p id="guide"></p><nav></nav><button id="next"></button></footer>
 <dialog><button id="close" aria-label="Close">×</button><article></article></dialog>
-<script type="module" src="assets/js/islands.js?v=research1"></script>
+<script type="module" src="assets/js/islands.js?v=research2"></script>
 </body></html>
