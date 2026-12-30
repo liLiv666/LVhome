@@ -1,7 +1,7 @@
-import {tr as t,chapters,ending} from './chapters.js?v=thesis';
-import {defaults,brands,simulate} from './models.js?v=thesis';
+import {tr as t,chapters,ending} from './chapters.js?v=policy2';
+import {defaults,brands,simulate} from './models.js?v=policy2';
 
-import {fieldwork,takeaway,analysis,evidence,conclusion} from './research.js?v=thesis';
+import {fieldwork,takeaway,analysis,evidence,conclusion} from './research.js?v=policy2';
 const $=s=>document.querySelector(s);
 const fresh=()=>({cards:Array(5).fill(null),inputs:defaults.map(a=>({...a})),changed:[],guided:false});
 const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
@@ -24,6 +24,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
       }
     }
   }
+  for(const a of [state.inputs,state.cards])if(a[3])a[3]={...defaults[3],...a[3]};
   // Saved upstream decisions drive previews. Drafts stay local until saved.
   const committed=()=>defaults.map((a,i)=>state.cards[i]||a);
   function trial(i,a){
@@ -81,7 +82,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
         '<p>'+t('选一家店，拖动年份比较门店数和复购率。也可以点岛上的店铺。','Pick a shop, then slide through the years. You can also tap a storefront on the island.')+'</p>';
       case 1:return slider('price',t('单价','Price'),20,95)+slider('demand',t('需求热度','Demand'),60,160,'%',5)+slider('capacity',t('每月供货上限','Monthly capacity'),40,220,'',10);
       case 2:return t('经营策略','Strategy')+select(a,'strategy',[t('实体门店','Store'),t('线上直营','Online')])+t('监管政策与法律要求','Regulation & legal obligations')+select(a,'rules',[t('常规','Standard'),t('加强审查','Stricter checks')])+t('市场','Market')+select(a,'market',[t('稳定','Stable'),t('降温','Slowing'),t('旺盛','Booming')])+slider('tax',t('利润税率','Profit tax'),0,40,'%');
-      case 3:return slider('rebate',t('每件消费补贴','Rebate per item'),0,Math.min(20,committed()[1].price-1))+slider('fee',t('每件环保费','Eco fee per item'),0,20)+slider('share',t('转给顾客的费用比例','Share of fee passed to buyers'),0,100,'%',5)+t('计划进入的市场单元','Planned operating units')+select(a,'rollout',[t('试点 1','Pilot 1'),t('拓展 2','Grow to 2'),t('扩张 4','Scale to 4')]);
+      case 3:return slider('rebate',t('每件消费补贴','Rebate per item'),0,Math.min(20,committed()[1].price-1))+slider('fee',t('每件环保费','Eco fee per item'),0,20)+slider('share',t('转给顾客的费用比例','Share of fee passed to buyers'),0,100,'%',5)+slider('extra',t('政府资助的额外月产能','Publicly funded extra capacity'),0,80,'',10)+slider('relief',t('应缴利润税减免比例','Share of profit tax waived'),0,100,'%',10)+t('计划进入的市场单元','Planned operating units')+select(a,'rollout',[t('试点 1','Pilot 1'),t('拓展 2','Grow to 2'),t('扩张 4','Scale to 4')]);
       case 4:return slider('growth',t('存量门店年收入增长','Existing stores · annual growth'),-5,30,'%')+slider('margin',t('存量门店第三年净利率','Existing stores · year 3 net margin'),5,25,'%')+slider('multiple',t('估值倍数 · 每单位利润的价格','Price per unit of earnings'),7,30,'×')+slider('risk',t('新市场销量折损','New market volume loss'),0,30,'%');
     }
   }
@@ -101,7 +102,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
       ()=>t('开店第 '+a.year+' 年','Year '+a.year),
       ()=>t('单价 '+a.price+' · 需求 '+a.demand+'% · 供货上限 '+a.capacity,'Price '+a.price+' · Demand '+a.demand+'% · Capacity '+a.capacity),
       ()=>[a.strategy?t('线上','Online'):t('门店','Store'),[t('市场稳定','Stable'),t('市场降温','Slowing'),t('市场旺盛','Booming')][a.market],a.rules?t('严格审查','Strict checks'):t('常规审查','Standard checks'),t('税率 ','Tax ')+a.tax+'%'].join(' · '),
-      ()=>t('补贴 '+a.rebate+' · 环保费 '+a.fee+' · 转嫁 '+a.share+'% · 计划 '+[1,2,4][a.rollout]+' 个单元','Rebate '+a.rebate+' · Fee '+a.fee+' · Pass-through '+a.share+'% · Plan '+[1,2,4][a.rollout]+' units'),
+      ()=>t('补贴 '+a.rebate+' · 环保费 '+a.fee+' · 转嫁 '+a.share+'% · 扩产 '+a.extra+' · 减税 '+a.relief+'% · 计划 '+[1,2,4][a.rollout]+' 个单元','Rebate '+a.rebate+' · Fee '+a.fee+' · Pass-through '+a.share+'% · Capacity grant '+a.extra+' · Tax relief '+a.relief+'% · Plan '+[1,2,4][a.rollout]+' units'),
       ()=>t('年增长 '+a.growth+'% · 净利率 '+a.margin+'% · '+a.multiple+' 倍利润 · 新市场销量折损 '+a.risk+'%','Growth '+a.growth+'% · Margin '+a.margin+'% · '+a.multiple+'× earnings · Volume loss '+a.risk+'%')
     ][i]();
   }
@@ -142,6 +143,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
     }
     if(view==='experiment'){
       html+='<h2>'+c.object+'</h2>'+disclaimer()+'<h4 id="brand"></h4>'+controls(i,a)+'<div id="results" aria-live="polite"></div>';
+      if(i===3)html+='<p>'+t('费城设置会保留，返回后可继续模拟。','Your policy settings will be here when you return.')+'</p>'+button('redo1',t('回牛津调整定价','Revisit Oxford pricing'))+button('redo2',t('回香港调整策略','Revisit Hong Kong strategy'));
       if(i===4)html+=report(committed())+t('你的判断','Your view')+select(a,'stance',[t('观察','Watch'),t('深入研究','Research'),t('搁置','Pass')])+'<div id="thesis"></div>';
       if(i<4&&state.cards.slice(i+1).some(Boolean))html+='<p>'+t('保存后，后续卡片按新条件重算，最终判断需重新确认。','Saving recalculates later cards. You will need to confirm your thesis again.')+'</p>';
       html+='<div id="hint"></div>'+button('finish',t('写入手账','Save field note')+'  ↗','primary');
@@ -169,7 +171,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
     $('#results').innerHTML=results(i,a);
     if(i===4)$('#thesis').innerHTML=conclusion(trial(i,a));
     pane.querySelector('[data-act=finish]').disabled=!ready;
-    $('#hint').textContent=ready?'':i===4?t('调整假设，再选择你的判断。','Adjust an assumption and choose your view.'):i===0?t('把时间轴滑到未来。','Move the timeline forward.'):i===3?t('试试设置消费补贴或环保费。','Set a rebate or an eco fee.'):t('试着改变一个条件。','Try changing one condition.');
+    $('#hint').textContent=ready?'':i===4?t('调整假设，再选择你的判断。','Adjust an assumption and choose your view.'):i===0?t('把时间轴滑到未来。','Move the timeline forward.'):i===3?t('试试补贴、环保费、扩产或减税。','Try a rebate, fee, capacity grant or tax relief.'):t('试着改变一个条件。','Try changing one condition.');
     sync();
   }
   function change(k,v){
@@ -177,7 +179,7 @@ export function journey({read,save,index,travel,updateScene,resetViews}){
     if(a[k]!==v&&k!=='stance')state.changed[i]=true;
     a[k]=v;
     if(i===0)state.changed[i]=a.year>0;
-    if(i===3)state.changed[i]=a.rebate>0||a.fee>0||a.rollout!==1;
+    if(i===3)state.changed[i]=a.rebate>0||a.fee>0||a.rollout!==1||a.extra>0||a.relief>0;
     for(const el of pane.querySelectorAll('button[data-key="'+k+'"]'))el.setAttribute('aria-pressed',+el.dataset.value===v);
     refresh();
   }

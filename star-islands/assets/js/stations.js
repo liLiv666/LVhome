@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {brands} from './models.js?v=thesis';
+import {brands} from './models.js?v=policy2';
 const ink=0x182e46,cream=0xffe6b4,mint=0x77f5eb,gold=0xe0af71;
 const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,12,8);
 const mats=new Map();

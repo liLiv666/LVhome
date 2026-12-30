@@ -37,3 +37,13 @@ for(let brand=0;brand<brands.length;brand++)for(let year=1;year<=4;year++)
     assert.ok((bear.value??0)<=(central.value??0)&&(central.value??0)<=(bull.value??0));
    }
 console.log('Upstream decisions change value and return. 2,304 operating scenarios checked.');
+const pilot=changes=>dossier(defaults.map((v,i)=>({...v,...(i===1?{price:39}:i===3?changes:{})})));
+assert.equal(pilot({})[3].profit,-80);
+assert.equal(pilot({rebate:10,relief:100})[3].profit,-80);
+const expanded=pilot({extra:10});
+assert.equal(expanded[3].profit,24);
+assert.equal(expanded[3].budget,50);
+assert.equal(pilot({extra:10,relief:100})[3].profit,30);
+assert.equal(pilot({extra:10,relief:100})[3].waived,6);
+assert.ok(expanded[4].cases[1].earnings>pilot({})[4].cases[1].earnings);
+console.log('Capacity, tax relief and thesis propagation passed.');

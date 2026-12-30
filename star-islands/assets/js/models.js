@@ -9,7 +9,7 @@ export const defaults=[
   {brand:0,year:0},
   {price:55,demand:100,capacity:120},
   {rules:0,tax:20,market:0,strategy:0},
-  {rebate:0,fee:0,share:50,rollout:1},
+  {rebate:0,fee:0,share:75,relief:0,extra:0,rollout:1},
   {growth:12,margin:12,multiple:16,risk:10,stance:-1}
 ];
 export function observe(a){
@@ -35,16 +35,21 @@ function operate(obs,shop,hk,policy,volume=1){
   const market=[1,.76,1.29][hk.market];
   const surcharge=policy.fee*policy.share/100;
   const price=Math.max(1,shop.price+surcharge-policy.rebate);
-  const units=Math.min(shop.capacity,demand(obs,shop,price,market*(online?1.15:1)))*volume;
+  const capacity=shop.capacity+(policy.extra??0);
+  const units=Math.min(capacity,demand(obs,shop,price,market*(online?1.15:1)))*volume;
   const revenue=(shop.price+surcharge)*units;
   const fixed=(online?450:1400)+hk.rules*(online?800:300);
   const unitCost=(online?38:28)+policy.fee;
   const costs=fixed+units*unitCost;
-  const tax=Math.max(0,revenue-costs)*hk.tax/100;
+  const taxDue=Math.max(0,revenue-costs)*hk.tax/100;
+  const waived=taxDue*(policy.relief??0)/100;
+  const tax=taxDue-waived;
+  // Government leases extra capacity at 5 per reserved unit per month.
+  const budget=units*policy.rebate+5*(policy.extra??0);
   const profit=revenue-costs-tax;
   const exposure=Number(hk.market===1)+Number(!online)+hk.rules*(online?2:1);
   const risk=Math.min(3,Math.max(profit<=0?2:0,exposure));
-  return {units,price,revenue,fixed,unitCost,costs,tax,profit,risk,budget:units*policy.rebate};
+  return {units,price,revenue,fixed,unitCost,costs,tax,profit,risk,capacity,budget,waived};
 }
 export function dossier(inputs){
   const [gz,ox,hk,pa,lab]=inputs;

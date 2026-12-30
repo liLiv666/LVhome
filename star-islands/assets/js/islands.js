@@ -1,13 +1,13 @@
 import {addPreview} from './preview.js';
 import {createSurface} from './resolution.js';
-import {journey} from './journey.js?v=thesis';
-import {station} from './stations.js?v=thesis';
+import {journey} from './journey.js?v=policy2';
+import {station} from './stations.js?v=policy2';
 import * as T from 'three';
 import {shuttle} from './shuttle.js';
 import {Walker,GUEST_LOOKS,SKINS,lookSvg} from './avatar.js';
 import {getLang,t,toggleLang} from './i18n.js';
 import {CAREER,LOFT,PANELS} from './content.js?v=portraits2';
-import {buildIsland} from './archipelago.js?v=thesis';
+import {buildIsland} from './archipelago.js?v=policy2';
 
 const $=s=>document.querySelector(s), V=(...a)=>new T.Vector3(...a);
 const canvas=$('#space'), dialog=$('dialog'), params=new URLSearchParams(location.search);

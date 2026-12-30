@@ -1,5 +1,5 @@
-import {tr as t} from './chapters.js?v=thesis';
-import {brands,dossier} from './models.js?v=thesis';
+import {tr as t} from './chapters.js?v=policy2';
+import {brands,dossier} from './models.js?v=policy2';
 
 const n=v=>v.toLocaleString('en-US',{maximumFractionDigits:1});
 const pct=v=>(v>0?'+':'')+n(v)+'%';
@@ -32,7 +32,17 @@ export function fieldwork(i,inputs){
   if(i===2)return '<p>'+t('政策收紧时，门店需要额外许可，线上需加强数据保护。选择同一市场下的经营方式。','Tighter local rules raise licensing costs for stores and data protection costs online. Compare both channels in the same market.')+'</p>'+
     c.strategies.map((s,j)=>'<div class="echo"><b>'+(j===hk.strategy?'✓ ':'')+channel({strategy:j})+'</b><br>'+t('固定成本 '+n(s.fixed)+' · 每件 '+s.unitCost+' · 税额 '+n(s.tax)+'<br>税后利润 '+n(s.profit)+' · 风险 '+risk(s.risk),'Fixed '+n(s.fixed)+' · Unit cost '+s.unitCost+' · Tax '+n(s.tax)+'<br>Net profit '+n(s.profit)+' · Risk '+risk(s.risk))+'</div>').join('')+
     t('线上多触达 15% 的买家，但配送更贵。风险等级综合租金负担、审查强度、市场降温和亏损。','Online reaches 15% more buyers but costs more to fulfil. Risk reflects rent commitments, regulatory scrutiny, a slowing market and losses.');
-  return metrics([[t('顾客实付','Buyer pays'),n(d.price)],[t('月销量','Units'),n(d.units)],[t('月税后利润','Net profit'),n(d.profit)],[t('公共补贴支出','Public spending'),n(d.budget)]])+
+  const contribution=ox.price+pa.fee*pa.share/100-d.unitCost;
+  const minimum=contribution>0?Math.floor(d.fixed/contribution)+1:null;
+  const reason=minimum===null?t('每卖一件都无法覆盖变动成本。请提高售价或减少企业承担的环保费。','Sales cannot cover variable costs. Raise prices or cut the fee borne by the business.'):
+    minimum>d.capacity?t('即使售罄也无法盈利。试试资助扩产，或回牛津调整售价。','Even selling out leaves a shortfall. Fund capacity or revisit pricing.'):
+    d.profit<=0?t('需求不足。试试消费补贴，减税对亏损企业无效。','Demand is short. Try a consumer rebate. Tax relief cannot offset a loss.'):
+    d.units>=d.capacity?t('已售罄。继续补贴顾客不会增加销量，可试试扩产。','Sold out. Extra rebates cannot raise sales at this capacity. Try adding supply.'):
+    t('已覆盖固定成本。比较政策带来的利润增量与公共成本。','Fixed costs are covered. Compare incremental profit with the public cost.');
+  return metrics([[t('政策前月税后利润','Net profit before policy'),n(c.profit)],[t('政策后月税后利润','Net profit after policy'),n(d.profit)],[t('月销量 / 产能','Sales / capacity'),n(d.units)+' / '+d.capacity],[t('顾客实付','Buyer pays'),n(d.price)]])+
+    '<div class="echo">'+t('每件贡献 '+n(contribution)+' · 月固定成本 '+n(d.fixed),'Contribution per unit '+n(contribution)+' · Monthly fixed costs '+n(d.fixed))+'<br>'+
+    (minimum===null?'':t('每月至少售出 '+minimum+' 件才盈利。','At least '+minimum+' whole units per month for a profit. '))+reason+'</div>'+
+    '<p>'+t('每月财政支出 '+n(d.budget)+'，另减免税款 '+n(d.waived)+'。政府按每件产能 5 的月租承担扩产费用，未使用也付费。','Monthly public spending '+n(d.budget)+' plus tax waived '+n(d.waived)+'. Government pays 5 per extra unit of monthly capacity even if unused.')+'</p>'+
     t('按 '+channel(hk)+' 方案，顾客承担费用 '+n(pa.fee*pa.share/100)+'，企业承担 '+n(pa.fee*(1-pa.share/100))+'。政府补贴差价。','Under the '+channel(hk)+' plan buyers absorb '+n(pa.fee*pa.share/100)+' in fees and the business absorbs '+n(pa.fee*(1-pa.share/100))+'. Government covers the rebate.')+
     '<p>'+takeaway(3,inputs)+'</p>'+t('扩张规模受广州的留存和口碑约束。试点若亏损或不盈利，只保留一个试点。','Guangzhou’s retention and referrals cap the rollout. If the pilot earns no profit, only the pilot remains.');
 }

@@ -17,10 +17,11 @@ const input=async key=>{
  if(touch)await p.touchscreen.tap(x+width*.72,y+height/2);else await p.mouse.click(x+width*.72,y+height/2);
 };
 try{
-await p.goto(base+'islands.html?island=4&v=thesis');
+await p.goto(base+'islands.html?island=4&v=policy2');
 await tap('#beacon');await p.waitForSelector('[data-act=missing]');console.log('locked');
 const [cv]=await Promise.all([p.waitForEvent('popup'),tap('#cv')]);
 await cv.waitForSelector('a[href^="mailto"]');
+assert.equal(await cv.getByText('LinkedIn').getAttribute('href'),'https://www.linkedin.com/in/livy-li-qiyuan/');
 assert.equal(await cv.locator('li').count(),19);
 assert.equal(await cv.locator('section').count(),5);
 assert.equal(await cv.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -37,7 +38,7 @@ for(let i=0;i<5;i++){
  const before=await p.locator('#results').innerText();
  if(i===0)await tap('[data-key=brand][data-value="1"]');
  if(i===2)await tap('[data-key=strategy][data-value="1"]');
- if(i===3)await input('fee');
+ if(i===3){await input('fee');await input('extra');await input('relief');assert.equal(await p.locator('[data-act=redo1],[data-act=redo2]').count(),2)}
  for(const key of [['year'],['price','demand','capacity'],['tax'],['rebate','share'],['growth','margin','multiple','risk']][i])await input(key);
  assert.notEqual(await p.locator('#results').innerText(),before);
  assert.match(await p.locator('#brand').innerText(),/Nami/);
