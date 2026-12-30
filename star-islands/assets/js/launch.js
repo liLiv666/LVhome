@@ -53,6 +53,8 @@ function choose(look){
 function render(){
   $('#intro').textContent=say('我喜欢在品牌走红之前发现它们。看着它们一步步壮大，我开始好奇：消费者的直觉，能成为投资者的优势吗？','I loved discovering brands before they became popular. Watching them grow made me wonder: could a shopper’s instinct become an investor’s edge?');
   $('#resume').textContent=say('履历与联系','Résumé & contact');
+  if($('#research'))$('#research').textContent=say('投资研究岛','Investment Lab');
+  if($('#research-cta'))$('#research-cta').textContent=say('06 / 直达投资研究岛 ↗','06 / Explore Investment Lab ↗');
   $('#lang').textContent=say('EN','中文');
   $('#launch').textContent=say('起飞 · 引导旅程  ↗','Guided Journey  ↗');
   $('#direct').textContent=say('自由探索','Free exploration');
