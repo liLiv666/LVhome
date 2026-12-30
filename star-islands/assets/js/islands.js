@@ -146,8 +146,7 @@ function details(id){
   if(id==='tram')return '<p>'+t(PANELS['hku-table'].body[0].quote)+'</p><p>'+say('在香港，我一边研究经济与市场，一边从艺术史里学习如何看待图像。','In Hong Kong I studied economics and marketing alongside art history, learning how to read images.')+'</p>';
   if(id.startsWith('job')){
     const entry=job(id);
-    const featured=id==='job3'?'<div style="margin:16px 0;padding:14px;border:1px solid #c6a76c70;border-radius:12px;background:#08203155"><small>'+say('精选研究项目','FEATURED RESEARCH')+'</small><h3 style="margin:6px 0">'+say('老铺黄金 · 从工艺到现金流','Laopu Gold · From craft to cash flow')+'</h3><p>'+say('可交互商场筛选、单店经济模型、估值情景及投资日志。','Interactive whitespace screen, unit economics, valuation scenarios and investment journal.')+'</p><a style="font:600 14px Inter,system-ui,sans-serif;display:inline-block;text-decoration:underline" href="research.html">'+say('探索第六岛研究档案 ↗','Explore the Investment Lab ↗')+'</a></div>':'';
-    return '<strong>'+t(entry.role)+'</strong><p>'+entry.period+' · '+t(entry.place)+'</p><p>'+t(entry.story)+'</p>'+featured+list(t(entry.bullets));
+    return '<strong>'+t(entry.role)+'</strong><p>'+entry.period+' · '+t(entry.place)+'</p><p>'+t(entry.story)+'</p>'+list(t(entry.bullets));
   }
 
   return PANELS[id==='tram'?'hku-table':id].body.map(block=>{
