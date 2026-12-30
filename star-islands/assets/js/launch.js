@@ -1,3 +1,4 @@
+import {daylight} from './daylight.js';
 import {createSurface} from './resolution.js';
 import * as T from 'three';
 import {shuttle} from './shuttle.js';
@@ -12,7 +13,9 @@ key.position.set(6,6,2);rim.position.set(-5,3,-4);
 scene.add(key,rim,new T.HemisphereLight(0xd7ecff,0x526fa6,1.65));
 const points=[];
 for(let i=0;i<10000;i++)points.push((Math.random()-.5)*280,Math.random()*160-50,-Math.random()*150);
-scene.add(new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(points,3)),new T.PointsMaterial({size:.105,color:0xcfe8ff})));
+const starfield=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(points,3)),new T.PointsMaterial({size:.105,color:0xcfe8ff}));
+scene.add(starfield);
+daylight($('#space'),scene,key,starfield.material);
 const world=new T.Group();
 world.position.set(0,-14,0);scene.add(world);
 const loader=new T.TextureLoader();
@@ -48,7 +51,7 @@ function choose(look){
   render();
 }
 function render(){
-  $('#intro').textContent=say('小时候，我爱逛街。后来我开始好奇，一家小店能走多远？','I loved browsing shops. Then I began to wonder how far one little shop could go.');
+  $('#intro').textContent=say('我喜欢在品牌走红之前发现它们。看着它们一步步壮大，我开始好奇：消费者的直觉，能成为投资者的优势吗？','I loved discovering brands before they became popular. Watching them grow made me wonder: could a shopper’s instinct become an investor’s edge?');
   $('#resume').textContent=say('履历与联系','Résumé & contact');
   $('#lang').textContent=say('EN','中文');
   $('#launch').textContent=say('起飞 · 引导旅程  ↗','Guided Journey  ↗');

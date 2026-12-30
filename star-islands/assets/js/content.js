@@ -193,10 +193,11 @@ export const PANELS = {
   },
   'gz-desk': {
     kicker: { en: 'Deck 01 · Guangzhou', zh: '第一层 · 广州' },
-    title: { en: 'An old school desk', zh: '一张旧课桌' },
+    title: { en: 'What makes a great business?', zh: '从喜欢一个品牌，到看懂一家企业' },
     body: [
       { meta: { en: 'Guangzhou Nanwu Middle School · 2013–2016', zh: '广州南武中学 · 2013–2016' } },
-      { p: { en: 'A school uniform, a pile of textbooks, a desk with years of pencil marks. These were my first notes on the city and the people around me.', zh: '一件校服、一摞课本、一张写满铅笔印的课桌。那时，我开始观察这座城市和身边的人。' } },
+      { p: { en: 'Growing up, I loved discovering brands that not everyone knew about. Years later, I would see some of those same brands opening stores everywhere. It made me curious: what was it about these businesses that drew me in before they became widely popular? Was it simply personal taste, or was there something more fundamental at their business?', zh: '小时候，我特别喜欢发掘那些还没多少人知道的品牌。几年后，我发现其中一些品牌已经把店开到了大街小巷。我很好奇，在它们走红之前，究竟是什么吸引了我？只是恰好合我的口味，还是这些企业本身就有某种更深层的吸引力？' } },
+      { p: { en: 'That curiosity gradually evolved into a bigger question: how do you distinguish a good product from a great business, and a great business from a worthwhile investment?', zh: '这份好奇渐渐变成了一个更大的问题：从一件好产品，到一家好企业，再到一笔值得做的投资，每一步该如何判断？' } },
     ],
   },
   'gz-landmark': {

@@ -23,3 +23,6 @@ main{top:56%}main h1{font-size:52px}main p{margin:5px 0;font-size:12px}
 }
 main{background:radial-gradient(ellipse at left,#04102266,transparent 78%)}
 @media(max-aspect-ratio:1/1){main{background:linear-gradient(transparent,#041022aa);text-shadow:0 1px 6px #02091d}}
+#intro{letter-spacing:.012em;line-height:1.55;max-width:min(28em,42vw);text-wrap:pretty}
+@media(max-aspect-ratio:1/1){#intro{max-width:32em}}
+@media(max-height:390px) and (orientation:landscape){main h1{font-size:38px}#intro{line-height:1.25;max-width:48vw}}

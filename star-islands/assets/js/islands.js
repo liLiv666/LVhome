@@ -1,3 +1,4 @@
+import {daylight} from './daylight.js';
 import {addPreview} from './preview.js';
 import {createSurface} from './resolution.js';
 import {journey} from './journey.js?v=policy2';
@@ -6,7 +7,7 @@ import * as T from 'three';
 import {shuttle} from './shuttle.js';
 import {Walker,GUEST_LOOKS,SKINS,lookSvg} from './avatar.js';
 import {getLang,t,toggleLang} from './i18n.js';
-import {CAREER,LOFT,PANELS} from './content.js?v=portraits2';
+import {CAREER,LOFT,PANELS} from './content.js?v=orbit3';
 import {buildIsland} from './archipelago.js?v=policy2';
 
 const $=s=>document.querySelector(s), V=(...a)=>new T.Vector3(...a);
@@ -38,7 +39,9 @@ const islands=atlas.map((_,i)=>buildIsland(i,V(-17*i,-6*i,-24*i)));
 for(const {root} of islands)scene.add(root);
 const stars=[];
 for(let i=0;i<7500;i++)stars.push(Math.random()*260-165,Math.random()*160-85,Math.random()*240-164);
-scene.add(new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(stars,3)),new T.PointsMaterial({size:.065,color:0xe1edff,fog:false,transparent:true,opacity:.7})));
+const starfield=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(stars,3)),new T.PointsMaterial({size:.065,color:0xe1edff,fog:false,transparent:true,opacity:.7}));
+scene.add(starfield);
+daylight(canvas,scene,sun,starfield.material);
 const moon=new T.Mesh(new T.SphereGeometry(3,48,32),new T.MeshStandardMaterial({color:0x272839,roughness:.99}));
 scene.add(moon);
 const debris=new T.InstancedMesh(new T.DodecahedronGeometry(),new T.MeshStandardMaterial({color:0x494752}),310);
