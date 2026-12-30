@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {brands} from './models.js';
+import {brands} from './models.js?v=thesis';
 const ink=0x182e46,cream=0xffe6b4,mint=0x77f5eb,gold=0xe0af71;
 const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,12,8);
 const mats=new Map();
@@ -77,8 +77,8 @@ export function station(i,island){
     }else if(i===1){
       objects.forEach((m,j)=>m.visible=j<Math.ceil(r.units/18));
     }else{
-      const values=i===2?[r.costs,Math.max(0,r.profit),r.tax]:i===3?[r.price*50,Math.max(0,r.profit),r.units*20]:r.cases.map(v=>v.value);
-      const max=[0,0,7200,4500,500][i];
+      const values=i===2?[r.costs,Math.max(0,r.profit),r.tax]:i===3?[r.price*50,Math.max(0,r.profit),r.units*20]:r.cases.map(v=>v.value||0);
+      const max=i===4?Math.max(1,...values):[0,0,7200,4500][i];
       bars.forEach((m,j)=>{
         m.scale.y=.06+Math.min(1.65,values[j]/max);
         m.position.y=.596+m.scale.y/2;

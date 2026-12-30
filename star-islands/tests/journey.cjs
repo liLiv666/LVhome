@@ -12,14 +12,20 @@ const tap=async sel=>touch?p.tap(sel):p.click(sel);
 const act=s=>tap('[data-act="'+s+'"]');
 const input=async key=>{
  const el=p.locator('input[data-key='+key+']');
- await el.scrollIntoViewIfNeeded();
+ await el.scrollIntoViewIfNeeded();await p.waitForTimeout(350);
  const {x,y,width,height}=await el.boundingBox();
  if(touch)await p.touchscreen.tap(x+width*.72,y+height/2);else await p.mouse.click(x+width*.72,y+height/2);
 };
 try{
-await p.goto(base+'islands.html?island=4');
+await p.goto(base+'islands.html?island=4&v=thesis');
 await tap('#beacon');await p.waitForSelector('[data-act=missing]');console.log('locked');
-await tap('#cv');await p.waitForSelector('a[href^="mailto"]');await tap('#projects');await tap('#close');
+const [cv]=await Promise.all([p.waitForEvent('popup'),tap('#cv')]);
+await cv.waitForSelector('a[href^="mailto"]');
+assert.equal(await cv.locator('li').count(),19);
+assert.equal(await cv.locator('section').count(),5);
+assert.equal(await cv.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+await cv.screenshot({path:'/tmp/cv'+tag+'.png'});
+await cv.close();
 await act('close');await tap('#lite');await tap('#mission');
 for(let i=0;i<5;i++){
  await p.waitForSelector('[data-act=try]');console.log('arrived',i,await p.locator('#journal h2').innerText());
@@ -34,6 +40,7 @@ for(let i=0;i<5;i++){
  if(i===3)await input('fee');
  for(const key of [['year'],['price','demand','capacity'],['tax'],['rebate','share'],['growth','margin','multiple','risk']][i])await input(key);
  assert.notEqual(await p.locator('#results').innerText(),before);
+ assert.match(await p.locator('#brand').innerText(),/Nami/);
  if(i===4)await tap('[data-key=stance][data-value="1"]');
  await shot(i);
  assert.equal(await p.locator('#journal').evaluate(n=>n.scrollWidth===n.clientWidth),true);
@@ -43,7 +50,11 @@ for(let i=0;i<5;i++){
   await p.reload();await p.waitForSelector('[data-act=continue2]');await act('continue2');
  }else if(i<4)await act('continue'+(i+1));
 }
+assert.match(await p.locator('#journal').innerText(),/Nami · Investment Thesis/);
+assert.equal(await p.locator('.dossier p').count(),4);
+assert.equal(await p.locator('.scenarios i').count(),3);
 await act('home');await p.waitForSelector('[data-act=notes]');await shot('end');
+assert.match(await p.locator('#journal').innerText(),/what is worth investing in|什么值得投资/);
 await act('notes');await act('entry4');await act('back');await act('reset');await act('erase');
 assert.match(await p.locator('#book').innerText(),/0\/5/);assert.deepEqual(errors,[]);console.log('reset ok');
 } catch(e){console.log(e.message.slice(0,600));await shot('error');process.exitCode=1}

@@ -60,3 +60,12 @@
 @media(max-height:520px) and (orientation:landscape){
  #ticker:not([hidden]){gap:9px;left:72%;padding:5px 10px;bottom:2%}
 }
+#journal .dossier{border-left:2px solid #77bfbf;padding-left:13px;font-size:13px}
+#journal details{border:1px solid #bdd7ef35;font-size:13px;border-radius:10px;padding:10px;margin:12px 0}
+#journal summary{cursor:pointer;color:#b3f3e5}
+#journal div.echo{padding:10px 12px;margin:10px 0}
+#journal .scenarios>div{margin:12px 0;color:#bdcddc}
+#journal .scenarios b{color:#fff}
+#journal .entry{overflow-wrap:anywhere}
+#journal h3{line-height:1.25}
+#ticker:not([hidden]){max-width:96vw;gap:clamp(6px,2.6vw,20px)}

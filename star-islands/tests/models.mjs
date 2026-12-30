@@ -1,35 +1,39 @@
 import assert from 'node:assert/strict';
-import {simulate,defaults,brands} from '../assets/js/models.js';
-const run=(i,edits={})=>simulate(i,{...defaults[i],...edits});
-for(let brand=0;brand<brands.length;brand++){
-  assert.equal(run(0,{brand}).stores,1);
-  assert.ok(run(0,{brand,year:4}).stores>1);
-  assert.notEqual(run(0,{brand,year:4}).repeat,run(0,{brand}).repeat);
+import {dossier,defaults,brands} from '../assets/js/models.js';
+const base=defaults.map(x=>({...x}));
+base[0].year=3;
+const result=(i,changes)=>dossier(base.map((v,j)=>i===j?{...v,...changes}:v));
+const [ob,ox,hk,pa,lab]=dossier(base);
+assert.equal(ob.stores,9);
+assert.equal(ox.growth,0);
+assert.equal(ox.revenue,ox.units*55);
+assert.equal(pa.profit,hk.profit);
+assert.equal(pa.units,hk.units);
+assert.equal(pa.budget,0);
+assert.equal(pa.locations,2);
+assert.equal(lab.annualSales,ob.stores*12*ox.revenue);
+assert.equal(lab.entry,lab.annualSales*1.5);
+for(const [island,change] of [[0,{brand:1}],[0,{year:2}],[1,{price:68}],[1,{capacity:90}],[1,{demand:75}],[2,{tax:36}],[2,{strategy:1}],[2,{market:1}],[2,{rules:1}],[3,{rebate:7}],[3,{fee:10}],[3,{rollout:0}],[4,{risk:19}],[4,{margin:16}],[4,{multiple:25}],[4,{growth:18}]]){
+ const cases=result(island,change)[4].cases;
+ assert.notEqual(cases[1].value,lab.cases[1].value,JSON.stringify(change));
+ assert.notEqual(cases[1].upside,lab.cases[1].upside,JSON.stringify(change));
 }
-assert.equal(run(1).revenue,6600);
-assert.equal(run(1,{capacity:50}).units,50);
-assert.equal(run(1,{demand:60}).units,72);
-assert.equal(run(1,{price:20}).revenue,300);
-assert.equal(run(2).profit,1120);
-assert.equal(run(2,{strategy:1}).profit,1560);
-assert.equal(run(2,{rules:1,strategy:1}).profit,920);
-assert.equal(run(2,{market:1,rules:1,strategy:1}).tax,110);
-assert.equal(run(2,{tax:0}).profit,1400);
-assert.deepEqual(run(3),{price:60,units:100,profit:1600,budget:0});
-assert.deepEqual(run(3,{fee:10,rebate:5}),{price:60,units:100,profit:1100,budget:500});
-assert.equal(run(3,{fee:10,share:100}).units,80);
-assert.equal(run(3,{fee:10,share:0}).units,100);
-const base=run(4).cases[1].value;
-assert.ok(Math.abs(base-100*1.12**3*.9*.12*16)<1e-8);
-for(const key of ['growth','margin','multiple','risk']){
-  const next=run(4,{[key]:defaults[4][key]+1}).cases[1].value;
-  assert.ok(key==='risk'?next<base:next>base);
-}
-for(let growth=-5;growth<=30;growth++)
- for(let margin=5;margin<=25;margin++)
-  for(let multiple=7;multiple<=30;multiple++)
-   for(let risk=0;risk<=30;risk++){
-     const [a,b,c]=run(4,{growth,margin,multiple,risk}).cases;
-     assert.ok(Number.isFinite(c.value)&&a.value>0&&a.value<b.value&&b.value<c.value);
+assert.equal(result(1,{price:20})[3].locations,1);
+assert.ok(result(3,{fee:15,share:100})[3].units<pa.units);
+assert.ok(result(3,{fee:15,share:0})[3].profit<pa.profit);
+assert.ok(result(3,{rebate:5})[3].units>pa.units);
+assert.equal(result(2,{strategy:1})[2].profit,hk.strategies[1].profit);
+for(let brand=0;brand<brands.length;brand++)for(let year=1;year<=4;year++)
+ for(let price of [20,55,95])for(let strategy of [0,1])for(let rules of [0,1])
+  for(let fee of [0,20])for(let rebate of [0,19])for(let share of [0,100])
+   for(let risk of [0,30]){
+    const f=dossier([{brand,year},{...base[1],price},{...base[2],strategy,rules},{...base[3],fee,rebate,share},{...base[4],risk}]);
+    const [bear,central,bull]=f[4].cases;
+    for(const c of f[4].cases){
+      assert.ok(Number.isFinite(c.earnings));
+      assert.equal(c.value,c.earnings>0?c.earnings*c.multiple:null);
+      if(c.value===null)assert.equal(c.upside,null);
+    }
+    assert.ok((bear.value??0)<=(central.value??0)&&(central.value??0)<=(bull.value??0));
    }
-console.log('Five models passed. Tested all 562,464 lab combinations.');
+console.log('Upstream decisions change value and return. 2,304 operating scenarios checked.');

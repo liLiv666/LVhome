@@ -85,3 +85,6 @@ nav{width:68%}footer{align-items:center}
 @media(max-height:530px){#tools{top:57px}}
 #tools[hidden]{display:none}
 h1.career{font-size:clamp(33px,4.6vw,72px);max-width:8em;line-height:1.06}html[lang="zh-CN"] h1.career{font-style:normal;font-family:"Songti SC",serif;letter-spacing:.03em}
+header a.recruit{font:12px Inter,system-ui,sans-serif;letter-spacing:normal;margin:0;border:var(--line);padding:8px 15px;border-radius:30px;background:#080c1880}
+header a.recruit:hover{background:var(--gold);color:var(--night,#0b1731)}
+@media(max-width:760px){header a.recruit{font-size:11px;padding:8px 7px}}

@@ -13,21 +13,21 @@ export function chapters(){
     {
       name:tr('经济学','Economics'),object:tr('试调价格','Price counter'),
       story:tr('在牛津，我的 A-Level 课程包括数学、高等数学、经济和物理。我尤其喜欢经济学，因为它让我能把逛街时冒出来的问题，变成可以推演的模型。','In Oxford I studied Maths, Further Maths, Economics and Physics at A-level. Economics gave me a way to turn questions from my shopping trips into models I could test.'),
-      question:tr('降价会让这家店赚到更多销售收入吗？','Would cutting the price bring in more revenue?'),
+      question:tr('老顾客会跟着品牌一起涨价吗？收入增加后，还能留下多少利润？','Will regular customers accept a price rise, and how much of the extra revenue becomes profit?'),
       insight:tr('有顾客想买，也得有货可卖。价格同时影响两边，销量增加也未必能抵消降价。','A sale needs a willing buyer and stock on the shelf. Even a rise in volume may not offset a price cut.'),
       next:tr('企业的成功是否只取决于市场供需？','Is a business’s success determined by supply and demand alone?')
     },
     {
       name:tr('制度','Institutions'),object:tr('选择经营方式','Business plan'),
       story:tr('在香港大学学经济学时，我开始把目光从店铺移到它所在的城市。政治环境、法律和制度，会怎样改变一家企业愿意承担的成本和风险？','Studying economics at HKU drew my attention beyond the shop to the city around it. How do politics, laws and institutions change the costs and risks a business will accept?'),
-      question:tr('在新的规则下，开门店还是做线上？','Under new rules, would you sell in store or online?'),
+      question:tr('定价相同，法律和监管成本会让哪条扩张路径更有优势？','At the same price, which channel holds up better under local rules?'),
       insight:tr('租金、履约费用和合规要求落在不同的环节。规则变化时，原本省钱的经营方式可能失去优势。','Rent, fulfilment and compliance costs fall in different places. A change in rules can undo a cost advantage.'),
       next:tr('如果想理解企业的未来，是否也需要理解它所在的世界？','To understand a company’s future, do we also need to understand its world?')
     },
     {
       name:tr('公共政策','Policy'),object:tr('走进市政厅','Policy desk'),
       story:tr('我选择在宾夕法尼亚大学攻读国际公共管理硕士（IMPA），想从公共政策和制度的角度，理解经济、商业和社会如何彼此影响。','I chose Penn’s International Master of Public Administration to understand how public policy and institutions connect the economy, business and society.'),
-      question:tr('一项政策的成本，最后由谁承担？','Who ends up paying for a policy?'),
+      question:tr('谁承担新政策的成本？这家店还值得扩张吗？','Who bears the policy cost, and is expansion still viable?'),
       insight:tr('政策先改变了成本或到手价，顾客随之调整购买量。评估政策时，我会同时看顾客、企业和公共预算。','Policy changes costs or checkout prices. Shoppers respond. I want to trace those effects across customers, businesses and the public budget.'),
       next:tr('理解了市场和制度之后，怎样把这些认知转化成投资判断？','How can an understanding of markets and institutions inform an investment thesis?')
     },

@@ -1,12 +1,13 @@
+import {addPreview} from './preview.js';
 import {createSurface} from './resolution.js';
-import {journey} from './journey.js?v=orbit1';
-import {station} from './stations.js?v=hd1';
+import {journey} from './journey.js?v=thesis';
+import {station} from './stations.js?v=thesis';
 import * as T from 'three';
 import {shuttle} from './shuttle.js';
 import {Walker,GUEST_LOOKS,SKINS,lookSvg} from './avatar.js';
 import {getLang,t,toggleLang} from './i18n.js';
-import {CAREER,LOFT,PANELS,PROFILE} from './content.js?v=portraits2';
-import {buildIsland} from './archipelago.js?v=hd1';
+import {CAREER,LOFT,PANELS} from './content.js?v=portraits2';
+import {buildIsland} from './archipelago.js?v=thesis';
 
 const $=s=>document.querySelector(s), V=(...a)=>new T.Vector3(...a);
 const canvas=$('#space'), dialog=$('dialog'), params=new URLSearchParams(location.search);
@@ -153,12 +154,6 @@ $('#closet').onclick=()=>{
     params.set('look',look.id);history.replaceState(null,'','?'+params);dialog.close();
   });
 };
-$('#cv').onclick=()=>{
-  const email=PROFILE.emailParts.join('@');
-  open('<h2>'+t(PROFILE.name)+'</h2><a href="mailto:'+email+'">'+say('联系我','Email me')+' ↗</a> <button id="projects">'+say('项目与研究 ↓','Projects ↓')+'</button>'+
-    ['gz-desk','ox-library','ox-irise','ox-shop','hku-market','hku-image','hk-green','hk-edelman','penn-desk','job0','job1','job2','job3'].map(id=>'<h3 id="cv-'+id+'">'+title(id)+'</h3>'+details(id)).join(''));
-  $('#projects').onclick=()=>$('#cv-job3').scrollIntoView({block:'start'});
-};
 function progress(){
   const {stops}=islands[current],d=atlas[current];
   $('#place').textContent=say(d[3],d[4])+'   ·   '+say('已探索 ','Explored ')+stops.filter(s=>visited.has(s.id)).length+' / '+stops.length;
@@ -173,7 +168,7 @@ function renderUI(){
   $('h1').classList.toggle('career',current===4);
   $('#date').textContent='━━  '+d[2]+'   /   '+say(d[1], '0'+(current+1)+'   ·   05');
   $('#closet').textContent=say('换装','Outfit');
-  $('#cv').textContent=say('履历','Résumé');
+  $('#cv').textContent=say('简历','Résumé');
   $('#lang').textContent=say('EN','中文');
   $('#guide').textContent=flight?say('沿光轨飞行中','In flight'):say('点地面驾驶 · 拖动环视 · 点金光读故事','Tap to fly · Drag to orbit · Gold lights tell stories');
   $('#next').textContent=current===4?say('返回广州','Guangzhou'):say('飞往'+atlas[current+1][1],atlas[current+1][0]);
@@ -211,43 +206,7 @@ function discover(stop){
   navigate(p.x,stop.base?-.44:p.z+.8);
   const period={'ox-irise':'2019–2020','ox-shop':'2020–2023','hk-green':'2022','hk-edelman':'2022'}[stop.id]||atlas[current][2];
   open('<small>'+atlas[current][0]+'   /   '+period+'</small><h2>'+title(stop.id)+'</h2>'+details(stop.id));
-  if(stop.id==='ox-band')addJazzPreview();
-}
-// A short original ii–V–I loop, synthesized locally on demand.
-function addJazzPreview(){
-  const button=document.createElement('button');
-  $('article').append(button);
-  let audio;
-  const reset=()=>{
-    audio?.close();audio=null;
-    button.textContent=say('▶  试听爵士小样 · 网站配乐','▶  Play jazz sketch · Site soundtrack');
-  };
-  reset();
-  dialog.addEventListener('close',reset,{once:true});
-  button.onclick=()=>{
-    if(audio)return reset();
-    const ctx=audio=new AudioContext();
-    ctx.resume();
-    button.textContent=say('■  停止播放','■  Stop');
-    function note(midi,beat,duration,bass=false){
-      const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+.06+beat*.52;
-      osc.type=bass?'triangle':'sine';
-      osc.frequency.value=440*2**((midi-69)/12);
-      gain.gain.setValueAtTime(0,at);
-      gain.gain.linearRampToValueAtTime(bass?.13:.048,at+.012);
-      gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
-      osc.connect(gain).connect(ctx.destination);osc.start(at);osc.stop(at+duration);
-      return osc;
-    }
-    const chords=[[53,60,64,69],[53,59,64,68],[52,59,62,67],[52,57,62,67]];
-    chords.forEach((chord,bar)=>{
-      for(const beat of [.66,2,3.66])chord.forEach((pitch,i)=>note(pitch,bar*4+beat+i*.018,.51));
-    });
-    [38,41,45,44,43,47,50,49,48,43,40,38,36,40,43,47,48].forEach((pitch,i)=>{
-      const osc=note(pitch,i,i===16?1:.47,true);
-      if(i===16)osc.onended=()=>{if(audio===ctx)reset()};
-    });
-  };
+  if(stop.id==='ox-band')addPreview($('article'),dialog,say);
 }
 function navigate(x,z){
   const nav=islands[current].nav;
@@ -418,7 +377,7 @@ const guided=params.has('guided'),resume=params.has('resume');
 params.delete('guided');params.delete('resume');
 if(guided||resume)history.replaceState(null,'','?'+params);
 renderUI();
-if(resume)$('#cv').click();
+if(resume)location.replace('resume.html');
 else if(guided)route.begin();
 else if(performance.getEntriesByType('navigation')[0]?.type==='reload')route.restore();
 requestAnimationFrame(frame);

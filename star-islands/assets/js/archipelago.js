@@ -457,9 +457,6 @@ export function buildIsland(index,origin){
     orb(copper,0,4.08,.68,.56,.51,.56);
     drum(brass,0,4.62,.68,.033,.32);
     orb(light,0,4.81,.68,.061,.061,.061);
-    stop('hku-landmark',-3.15,1.27,2.32,1.87,.55);group.scale.setScalar(.92);
-    for(let x of [-.75,.75])drum(slate,x,.78,0,.05,1.56);
-    box(glass,0,1.45,0,2,.86,.18);sign('薄扶林','#19786c',1.95,.82,1.55,.1);
     // A triptych leading to a butterfly suspended above a plinth.
     stop('hku-image',3.1,1.36,2.08,2.56,1.62);
     box(0xe9dbc6,0,.085,0,2.55,.17,1.58);

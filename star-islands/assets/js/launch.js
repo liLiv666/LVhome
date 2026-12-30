@@ -68,7 +68,7 @@ function arrive(){
   if(leaving)return;
   leaving=true;location.href='islands.html?look='+selected.id+(start?'&guided=1':'');
 }
-$('#resume').onclick=()=>location.href='islands.html?resume=1';
+
 $('#direct').onclick=$('#skip').onclick=arrive;
 $('#launch').onclick=()=>{
   start=performance.now();$('main').hidden=true;$('aside').hidden=false;
