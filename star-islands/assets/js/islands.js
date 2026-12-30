@@ -2,7 +2,7 @@ import {atelier} from './atelier.js';
 import {daylight} from './daylight.js';
 import {addPreview} from './preview.js';
 import {createSurface} from './resolution.js';
-import {journey} from './journey.js?v=atelier1';
+import {journey} from './journey.js?v=research2';
 import {station} from './stations.js?v=policy2';
 import * as T from 'three';
 import {shuttle} from './shuttle.js';
@@ -10,6 +10,7 @@ import {Walker,GUEST_LOOKS,SKINS,lookSvg} from './avatar.js';
 import {getLang,t,toggleLang} from './i18n.js';
 import {CAREER,LOFT,PANELS} from './content.js?v=orbit3';
 import {buildIsland} from './archipelago.js?v=policy2';
+import {buildResearchIsland} from './research-island.js?v=1';
 
 const $=s=>document.querySelector(s), V=(...a)=>new T.Vector3(...a);
 const canvas=$('#space'), dialog=$('dialog'), params=new URLSearchParams(location.search);
@@ -19,7 +20,8 @@ const atlas=[
   ['Oxford','牛津','2016–2021','英国寄宿生活','Headington School'],
   ['Hong Kong','香港','2021–2025','香港大学','HKU · Economics'],
   ['Philadelphia','费城','2025–2026','宾夕法尼亚大学','Penn · IMPA'],
-  ['Professional Experience','专业经历','2023–2026','实习与个人研究','Work & research']
+  ['Professional Experience','专业经历','2023–2026','实习与个人研究','Work & research'],
+  ['Investment Lab','投资研究岛','2026–','真实企业 · 持续研究','Real businesses · ongoing research']
 ];
 const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
 const fitSurface=createSurface(renderer);
@@ -36,7 +38,8 @@ const rim=new T.DirectionalLight(0x93c9ff,1.75);
 rim.position.set(2,5,-8);
 scene.add(sun,sun.target,rim,new T.HemisphereLight(0xe0efff,0x957979,1.45));
 
-const islands=atlas.map((_,i)=>buildIsland(i,V(-17*i,-6*i,-24*i)));
+const labIndex=atlas.length-1;
+const islands=atlas.map((_,i)=>i===labIndex?buildResearchIsland(V(-17*i,-6*i,-24*i)):buildIsland(i,V(-17*i,-6*i,-24*i)));
 for(const {root} of islands)scene.add(root);
 const stars=[];
 for(let i=0;i<7500;i++)stars.push(Math.random()*260-165,Math.random()*160-85,Math.random()*240-164);
@@ -49,7 +52,7 @@ const debris=new T.InstancedMesh(new T.DodecahedronGeometry(),new T.MeshStandard
 const temp=new T.Object3D();
 for(let i=0;i<310;i++){
   const a=i*2.4,r=7+Math.random()*11;
-  temp.position.copy(islands[i%5].root.position).add(V(Math.sin(a)*r,-2-Math.random()*7,Math.cos(a)*r));
+  temp.position.copy(islands[i%atlas.length].root.position).add(V(Math.sin(a)*r,-2-Math.random()*7,Math.cos(a)*r));
   temp.scale.setScalar(.035+Math.random()**3*.34);
   temp.rotation.set(a,a,0);temp.updateMatrix();debris.setMatrixAt(i,temp.matrix);
 }
@@ -74,9 +77,10 @@ let player,flight,pressed,angle=.34,tilt=.43,zoom=1,time=0;
 const skin=SKINS.find(s=>s===(params.get('skin')||read('skin')))||SKINS[1];
 const keys=new Set(),focus=V(),clock=new T.Clock();
 const landing=V(.22,.79,2.19);
-const stages=islands.map((island,i)=>station(i,island));
+const stages=islands.slice(0,labIndex).map((island,i)=>station(i,island));
+const labMarker=new T.Group();islands[labIndex].root.add(labMarker);stages.push({group:labMarker,update:()=>{}});
 let lite=read('lite')===true;
-const route=journey({read,save,index:()=>current,travel:fly,
+const route=journey({read,save,index:()=>Math.min(current,labIndex-1),travel:fly,
   updateScene:(i,...args)=>stages[i].update(...args),
   resetViews:()=>{visited.clear();save('visited','');progress()}
 });
@@ -129,13 +133,19 @@ function resize(){
 }
 window.addEventListener('resize',resize);resize();
 function job(id){return CAREER[Number(id.slice(3))]}
-function title(id){if(id==='loft-rack')return 'Livy’s Atelier';return t(id.startsWith('job')?job(id).org:id==='tram'?{zh:'叮叮车里的两种视角',en:'Two views from the tram'}:(PANELS[id]||LOFT[id]).title)}
+const labTitle=id=>({'lab-archive':say('研究档案','Research archive'),'lab-laopu':say('老铺黄金','Laopu Gold'),'lab-method':say('研究方法','Research process')})[id];
+function title(id){if(id.startsWith('lab-'))return labTitle(id);if(id==='loft-rack')return 'Livy’s Atelier';return t(id.startsWith('job')?job(id).org:id==='tram'?{zh:'叮叮车里的两种视角',en:'Two views from the tram'}:(PANELS[id]||LOFT[id]).title)}
 function list(items){return '<ul>'+items.map(item=>'<li>'+item+'</li>').join('')+'</ul>'}
 function details(id){
+  if(id.startsWith('lab-')){
+    if(id==='lab-laopu')return '<p>'+say('从商场拓展空间到单店回报、集团盈利与估值，检验投资判断。','Trace retail whitespace, incremental store economics, earnings and valuation in an interactive study.')+'</p><a class="research-link" href="laopu-research.html">'+say('打开老铺黄金互动研究 ↗','Open Laopu Gold research ↗')+'</a>';
+    if(id==='lab-method')return '<p>'+say('寻找可验证的问题，拆解驱动因素，反推市场预期，持续追踪反证。','Find a testable question, underwrite the drivers, reverse the market price and update conviction as evidence evolves.')+'</p><a class="research-link" href="research.html#library">'+say('浏览研究档案 ↗','Browse the research archive ↗')+'</a>';
+    return '<p>'+say('真实企业的公开资料研究档案：从想法到可以检验的投资判断。后续研究会陆续收入。','A growing archive of research on real businesses, from initial questions to testable investment theses.')+'</p><a class="research-link" href="research.html">'+say('进入研究档案 ↗','Enter the research archive ↗')+'</a>';
+  }
   if(id==='tram')return '<p>'+t(PANELS['hku-table'].body[0].quote)+'</p><p>'+say('在香港，我一边研究经济与市场，一边从艺术史里学习如何看待图像。','In Hong Kong I studied economics and marketing alongside art history, learning how to read images.')+'</p>';
   if(id.startsWith('job')){
     const entry=job(id);
-    const featured=id==='job3'?'<div style="margin:16px 0;padding:14px;border:1px solid #c6a76c70;border-radius:12px;background:#08203155"><small>'+say('精选研究项目','FEATURED RESEARCH')+'</small><h3 style="margin:6px 0">'+say('老铺黄金 · 从工艺到现金流','Laopu Gold · From craft to cash flow')+'</h3><p>'+say('可交互商场筛选、单店经济模型、估值情景及投资日志。','Interactive whitespace screen, unit economics, valuation scenarios and investment journal.')+'</p><a style="font:600 14px Inter,system-ui,sans-serif;display:inline-block;text-decoration:underline" href="laopu-research.html">'+say('探索投资研究 ↗','Explore investment research ↗')+'</a></div>':'';
+    const featured=id==='job3'?'<div style="margin:16px 0;padding:14px;border:1px solid #c6a76c70;border-radius:12px;background:#08203155"><small>'+say('精选研究项目','FEATURED RESEARCH')+'</small><h3 style="margin:6px 0">'+say('老铺黄金 · 从工艺到现金流','Laopu Gold · From craft to cash flow')+'</h3><p>'+say('可交互商场筛选、单店经济模型、估值情景及投资日志。','Interactive whitespace screen, unit economics, valuation scenarios and investment journal.')+'</p><a style="font:600 14px Inter,system-ui,sans-serif;display:inline-block;text-decoration:underline" href="research.html">'+say('探索第六岛研究档案 ↗','Explore the Investment Lab ↗')+'</a></div>':'';
     return '<strong>'+t(entry.role)+'</strong><p>'+entry.period+' · '+t(entry.place)+'</p><p>'+t(entry.story)+'</p>'+featured+list(t(entry.bullets));
   }
 
@@ -166,22 +176,26 @@ function progress(){
 }
 function renderUI(){
   quality();
-  route.paint();
+  if(current!==labIndex)route.paint();
+  else {$('#journal').hidden=true;$('#ticker').hidden=true;document.body.classList.remove('reading')}
   $('#near').textContent=near?say('全景','Overview'):say('跟随飞船','Follow');
   const d=atlas[current];
-  $('h1').textContent=current===4?say(d[1],d[0]):d[0];
-  $('h1').classList.toggle('career',current===4);
-  $('#date').textContent='━━  '+d[2]+'   /   '+say(d[1], '0'+(current+1)+'   ·   05');
+  $('h1').textContent=current>=4?say(d[1],d[0]):d[0];
+  $('h1').classList.toggle('career',current>=4);
+  document.body.classList.toggle('lab-island',current===labIndex);
+  const entry=$('#lab-entry');
+  if(entry){entry.hidden=current!==labIndex||!!flight;entry.textContent=say('打开研究档案 ↗','Open research archive ↗')}
+  $('#date').textContent='━━  '+d[2]+'   /   '+say(d[1], '0'+(current+1)+'   ·   0'+atlas.length);
   $('#closet').textContent=say('换装','Outfit');
   $('#cv').textContent=say('简历','Résumé');
   $('#lang').textContent=say('EN','中文');
   $('#guide').textContent=flight?say('沿光轨飞行中','In flight'):say('点地面驾驶 · 拖动环视 · 点金光读故事','Tap to fly · Drag to orbit · Gold lights tell stories');
-  $('#next').textContent=current===4?say('返回广州','Guangzhou'):say('飞往'+atlas[current+1][1],atlas[current+1][0]);
+  $('#next').textContent=current===labIndex?say('返回广州','Guangzhou'):say('飞往'+atlas[current+1][1],atlas[current+1][0]);
   $('#next').textContent+='  ↗';
   $('nav').replaceChildren();
   atlas.forEach(([name,zh,date],i)=>{
     const b=document.createElement('button');
-    b.innerHTML='<span>'+date+'</span>'+say(zh,i===4?'Career':name);
+    b.innerHTML='<span>'+date+'</span>'+say(i===labIndex?'研究':zh,i===4?'Career':i===labIndex?'Research':name);
     b.classList.toggle('active',i===current);b.onclick=()=>fly(i);$('nav').append(b);
   });
   $('#pins').replaceChildren();
@@ -193,7 +207,9 @@ function renderUI(){
   }
   $('#pins').hidden=!!flight;
   $('#book').disabled=!!flight;
-  $('#beacon').hidden=!!flight||route.open();
+  $('#book').hidden=current===labIndex;
+  $('#mission').hidden=current===labIndex;
+  $('#beacon').hidden=current===labIndex||!!flight||route.open();
   $('#closet').disabled=!!flight;
   $('#tools').hidden=!!flight;
   if(flight)$('#next').textContent=flight.fast?say('加速中  ×2','Boost  ×2'):say('加速  »','Boost  »');
@@ -201,7 +217,7 @@ function renderUI(){
 }
 $('#lang').onclick=()=>{toggleLang();renderUI()};
 $('#next').onclick=()=>{
-  if(!flight)return fly((current+1)%5);
+  if(!flight)return fly((current+1)%atlas.length);
   flight.fast=!flight.fast;
   renderUI();
 };
@@ -264,7 +280,7 @@ window.onblur=()=>keys.clear();
 let returnTrail;
 function fly(dest,chapter=false,ending=false){
   if(flight||dest===current)return;
-  route.close();keys.clear();player.stop();pressed=null;near=false;
+  if(current!==labIndex)route.close();keys.clear();player.stop();pressed=null;near=false;
   const step=Math.sign(dest-current);
   const from=islands[current].root.position;
   const points=[player.object.position.clone().add(from)];
@@ -316,7 +332,7 @@ function travel(){
     player.heading=player.object.rotation.y;
     player.object.position.copy(landing);player.face(.22,5);
     params.set('island',current);history.replaceState(null,'','?'+params);renderUI();
-    route.arrive(chapter,ending);
+    if(current!==labIndex)route.arrive(chapter,ending);
   }
 }
 let flightZoom=1,inspect=0,detail=0,lastFrame=0;
@@ -359,8 +375,8 @@ function frame(ms){
   moon.position.copy(focus).add(V(7,-4,-31));
   islands.forEach(({root},i)=>root.visible=!!flight||i===current||(!lite&&i===current+1));
   rails.forEach(({group},i)=>{
-    group.visible=!!flight||i===current||i===current+1||current===4&&i===3;
-    group.children.forEach(m=>m.material.color.set(i===current?0xffdfaa:0x92dfff));
+    group.visible=!!flight||i===current||i===current+1||current>=4&&i===current-1;
+    group.children.forEach(m=>m.material.color.set(i===current&&i<labIndex-1?0xffdfaa:0x92dfff));
   });
   for(const stop of islands[current].stops){
     const k=(time-stop.start)/.95;
@@ -385,6 +401,6 @@ params.delete('guided');params.delete('resume');
 if(guided||resume)history.replaceState(null,'','?'+params);
 renderUI();
 if(resume)location.replace('resume.html');
-else if(guided)route.begin();
-else if(performance.getEntriesByType('navigation')[0]?.type==='reload')route.restore();
+else if(guided&&current!==labIndex)route.begin();
+else if(current!==labIndex&&performance.getEntriesByType('navigation')[0]?.type==='reload')route.restore();
 requestAnimationFrame(frame);
